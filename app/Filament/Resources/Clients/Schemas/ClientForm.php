@@ -127,14 +127,16 @@ class ClientForm
                                         ])
                                         ->afterStateUpdated(function (Get $get, Set $set, ?string $state) {
                                             if ($state == true){
-                                                $set('block_date',now());
+                                               $set('block_date',now());
+                                            } else {
+                                               $set('block_date',null);
                                             }
                                         })
                                         ,
                                     DatePicker::make('block_date')
                                         ->label('Дата блокировки')
-                                        ->default(now())    
-                                        ->readOnly(fn (Get $get): bool => $get('is_locked') == false)
+                                        ->format('d-m-Y')    
+                                        ->readOnly()
                                     ,    
                                     ToggleButtons::make('is_active')
                                         ->label('Статус активности')

@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\ClientMessages\Schemas;
 
 use Filament\Infolists\Components\TextEntry;
+use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 
 class ClientMessageInfolist
@@ -10,23 +11,37 @@ class ClientMessageInfolist
     public static function configure(Schema $schema): Schema
     {
         return $schema
+            ->columns(5)
             ->components([
-                TextEntry::make('client_id')
+                //Section::make([])
+                TextEntry::make('client.name')
+                    ->label('Название клиента')
                     ->numeric(),
-                TextEntry::make('message'),
+                
                 TextEntry::make('status')
-                    ->badge(),
-                TextEntry::make('error_message')
-                    ->placeholder('-'),
-                TextEntry::make('delivered_at')
-                    ->dateTime()
-                    ->placeholder('-'),
+                ->label('Статус')
+                ->badge(),
+
                 TextEntry::make('created_at')
+                    ->label('Время создания')
                     ->dateTime()
                     ->placeholder('-'),
-                TextEntry::make('updated_at')
+
+                TextEntry::make('delivered_at')
+                    ->label('Время отправки')
                     ->dateTime()
-                    ->placeholder('-'),
+                    ->placeholder('-'),    
+
+                TextEntry::make('error_message')
+                    ->label('Ответ сервера сообщения')
+                     ->placeholder('-'),
+                
+            
+                TextEntry::make('message')
+                    ->label('Сообщение')
+                    ->columnSpan(5),
+            
+                
             ]);
     }
 }

@@ -23,6 +23,9 @@ use Illuminate\Support\Facades\Auth;
 use Xint0\WialonPhp\Wialon;
 use Xint0\WialonPhp\WialonException;
 use App\Filament\Resources\AutoResource;
+use Carbon\Carbon;
+use Filament\Actions\ActionGroup;
+use Filament\Tables\Enums\RecordActionsPosition;
 
 class ClientsTable
 {
@@ -35,9 +38,17 @@ class ClientsTable
                     ->boolean(),
 
                 TextColumn::make('name')
+                    ->label('Название клиента')
+                    ->color(fn($record): string => $record->is_locked ? 'danger' : 'black')
+                    ->weight(FontWeight::Bold)
+                    ->description(function($record){
+                        if ($record->is_locked){
+                            
+                            return 'Учетная запись заблокирована '.Carbon::parse($record->block_date)->format('d-m-Y');
+                        }
+                    })
                     ->searchable()
-                    ->sortable('ASC')
-                    ->label('Название клиента'),
+                    ->sortable('ASC'),
 
                 TextColumn::make('contact_phone')
                     ->searchable()
@@ -57,37 +68,49 @@ class ClientsTable
                 TextColumn::make('autos_count')
                     ->numeric()
                     ->label('Объекты')
+                    ->badge()
                     ->counts(['autos' => fn (Builder $query) => $query,])
+                    ->sortable()
                     ->toggleable(),
 
                 TextColumn::make('balance')
                     ->label('Баланс')
                     ->numeric()
                     ->weight(FontWeight::Bold)
-                    ->color(fn(int $state): string => $state < 0? 'danger' : 'success')
-                    ->sortable()
-                    ->placeholder('Untitled'),
+                    ->description(fn($record):string =>'Кредит: '.-1*$record->credit_balance)
+                    ->color(function($record) {
+                        if ($record->balance > 0){
+                            return 'primary';
+                        } 
+                        $diff = $record->balance - $record->credit_balance;
+                        if ( $diff > 0 ){
+                            return 'danger';
+                        } else
+                        {
+                            return 'info';
+                        } 
 
-                ToggleColumn::make('is_locked')
-                    ->label('Статус')
-                    ->offColor('success')
-                    ->onColor('danger')
-                    ->onIcon(Heroicon::Bolt)
-                    ->offIcon(Heroicon::User)
-                    ->placeholder('Untitled')
-                    ,
+                    })
+                    ->sortable(), 
+                    
             ])
             ->defaultSort('balance','asc')
             ->filters([
                 //
             ])
             ->recordActions([
-                EditAction::make()->label('Редактировать')
-            ])
+                ActionGroup::make([
+                    Action::make('sendBalance')
+                    ->label('Отправить баланс')
+                    ->icon('heroicon-o-banknotes'),
+                ])
+
+                
+            ], position: RecordActionsPosition::BeforeColumns)
             ->toolbarActions([
-                BulkActionGroup::make([
-                    DeleteBulkAction::make(),
-                ]),
+               // BulkActionGroup::make([
+               //     DeleteBulkAction::make(),
+               // ]),
                 CreateAction::make()->label('Добавить клиента'),
                             
                 Action::make('SearchObjects')

@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use App\Enums\MonthName;
 
 class Operation extends Model
 {
@@ -12,7 +13,8 @@ class Operation extends Model
                             'operation_ref','period_year','period_month','note','attachment','total','transaction_total', 
                             'linked_operation_id','status','active'];
     protected $casts = [
-        'active' => 'boolean'
+        'active' => 'boolean',
+        'period_month' => MonthName::class
     ];
 
 
@@ -28,4 +30,5 @@ class Operation extends Model
     {
         return $this->hasMany(OperationAuto::class);
     }
+
 }

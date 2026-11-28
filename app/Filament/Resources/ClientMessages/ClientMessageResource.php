@@ -15,6 +15,7 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use Override;
 
 class ClientMessageResource extends Resource
 {
@@ -48,13 +49,18 @@ class ClientMessageResource extends Resource
         ];
     }
 
+    public static function canCreate(): bool
+    {
+        return false;
+    }
+
     public static function getPages(): array
     {
         return [
             'index' => ListClientMessages::route('/'),
-            'create' => CreateClientMessage::route('/create'),
-            'view' => ViewClientMessage::route('/{record}'),
-            'edit' => EditClientMessage::route('/{record}/edit'),
+            //'create' => CreateClientMessage::route('/create'),
+           // 'view' => ViewClientMessage::route('/{record}'),
+            //'edit' => EditClientMessage::route('/{record}/edit'),
         ];
     }
 }

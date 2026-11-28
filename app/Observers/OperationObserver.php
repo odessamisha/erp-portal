@@ -12,12 +12,12 @@ class OperationObserver
      * Handle the Operation "created" event.
      */
     //текст Главного заголовка
-    
+
     protected string $payStr = '
 
 Дані для оплати:
 1)Через Приват 24
-Згідно інструкцій
+Згідно посилання
 https://pb.ua/short?5YYLS
 2)Через інші банки 
 Найменування отримувача:  ФОП Станков Артем Михайлович
@@ -66,10 +66,11 @@ https://pb.ua/short?5YYLS
      */
     public function updated(Operation $operation): void
     {
-        $cur_balance = $operation->client->balance + $operation->total ?? 0;
+        //$cur_balance = $operation->client->balance + $operation->total ?? 0;
         //прием платежа, если статус изменился с pending на approved
         if ($operation->wasChanged('status') && $operation->getOriginal('status') === 'pending')
         {
+            $cur_balance = $operation->client->balance + $operation->total ?? 0;
             $this->sendMessage($operation->client, "Ваша оплата на сумму {$operation->total}грн. від {$operation->operation_ts} була успішно прийнята.
             Ваш поточний баланс: {$cur_balance}грн."); 
  
@@ -93,18 +94,20 @@ https://pb.ua/short?5YYLS
         $diff = $operation->total - $originalTotal;
         $this->adjustBalance($operation, $diff);
         if ($diff > 0){
+            $cur_balance = $operation->client->balance + $operation->total ?? 0;
             $full_message = "Ваш баланс пополнен на сумму {$diff}грн. від {$operation->operation_ts}.
             Ваш поточний баланс: {$cur_balance}грн.";     
         }
         else{
             if ($originalTotal == 0){
-                    //sleep(2);
-                    $full_message = "Нарахована абонплата за {$operation->period_month}-{$operation->period_year} на суму ".abs($diff)."грн. від {$operation->operation_ts}. 
+                    $cur_balance = $operation->client->balance + $operation->total ?? 0;
+                    $full_message = "Нарахована абонплата за {$operation->period_month->getLabel()}-{$operation->period_year} на суму ".abs($diff)."грн. від {$operation->operation_ts}. 
 Ваш поточний баланс: {$cur_balance}грн.";
                     
              }
             else {
-                    $full_message = "Перерахована абонплата за {$operation->period_month}-{$operation->period_year} на суму ".abs($diff)."грн. від {$operation->operation_ts}. 
+                $cur_balance = $operation->client->balance;    
+                $full_message = "Перерахована абонплата за {$operation->period_month}-{$operation->period_year} на суму ".abs($diff)."грн. від {$operation->operation_ts}. 
 Ваш поточний баланс: {$cur_balance}грн.";
             }
         }
@@ -151,13 +154,13 @@ https://pb.ua/short?5YYLS
         $clientMessage->message = $message ? $message : 'No message';
         $clientMessage->status = 'prepared';
         $clientMessage->type = 'outgoing_message';
-        if ($clientMessage->messenger == 'viber' || $clientMessage->messenger == 'telegram'|| $clientMessage->messenger == 'whatsapp')
+        if ($client->exchange->name == 'Viber' || $client->exchange->name == 'Telegram'|| $client->exchange->name == 'Whatsapp')
         {
             $clientMessage->messenger = $client->exchange->name;
         }
         else 
         {
-            $clientMessage->messenger ='other';
+            $clientMessage->messenger ='Other';
         }
         //dd($clientMessage);
         $clientMessage->save();
