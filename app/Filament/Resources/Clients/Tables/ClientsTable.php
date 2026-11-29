@@ -79,16 +79,19 @@ class ClientsTable
                     ->weight(FontWeight::Bold)
                     ->description(fn($record):string =>'Кредит: '.-1*$record->credit_balance)
                     ->color(function($record) {
-                        if ($record->balance > 0){
+                        if ($record->balance >= 0){
                             return 'primary';
-                        } 
-                        $diff = $record->balance - $record->credit_balance;
-                        if ( $diff > 0 ){
-                            return 'danger';
-                        } else
-                        {
-                            return 'info';
-                        } 
+                        } else {
+                            $diff = $record->balance - $record->credit_balance;
+                            if ( $diff > 0 ){
+                                return 'danger';
+                            } else
+                            {
+                                return 'info';
+                            }
+                        }
+                        
+                         
 
                     })
                     ->sortable(), 

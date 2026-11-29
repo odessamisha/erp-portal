@@ -101,7 +101,7 @@ https://pb.ua/short?5YYLS
         else{
             if ($originalTotal == 0){
                     $cur_balance = $operation->client->balance + $operation->total ?? 0;
-                    $full_message = "Нарахована абонплата за {$operation->period_month->getLabel()}-{$operation->period_year} на суму ".abs($diff)."грн. від {$operation->operation_ts}. 
+                    $full_message = "Нарахована абонплата за {$operation->period_month}-{$operation->period_year} на суму ".abs($diff)."грн. від {$operation->operation_ts}. 
 Ваш поточний баланс: {$cur_balance}грн.";
                     
              }
