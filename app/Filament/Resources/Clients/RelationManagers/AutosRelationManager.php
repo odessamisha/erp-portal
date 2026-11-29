@@ -38,6 +38,7 @@ use Filament\Forms\Components\ToggleButtons;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
 use Illuminate\Database\Eloquent\Builder;
+use Carbon\Carbon;
 
 class AutosRelationManager extends RelationManager
 {
@@ -192,6 +193,21 @@ class AutosRelationManager extends RelationManager
             ->columns([
                 TextColumn::make('name')
                     ->label('Название')
+                    ->description(function($record){
+                        switch ($record->status){
+                            case 'active': 
+                                return 'Дата установки '.Carbon::parse($record->installation_date)->format('d-m-Y');
+                                break;
+
+                            case 'sleep': 
+                                return 'Дата заморозки '.Carbon::parse($record->sleep_date)->format('d-m-Y');
+                                break;
+
+                            case 'deleted': 
+                                return 'Дата удаления '.Carbon::parse($record->delete_date)->format('d-m-Y');
+                                break;        
+                        }
+                    })
                     ->sortable()
                     ->searchable(),
 
@@ -210,20 +226,20 @@ class AutosRelationManager extends RelationManager
                         ->formatStateUsing(fn (string $state): string => match ($state) {
                             'active' => 'Активный',
                             'sleep' => 'Хранение',
-                            'deleted' => 'Удален',
+                            'deleted' => 'На удаление',
                         }),
 
                 TextColumn::make('installation_date')
                     ->label('Дата установки')
                     ->date('d.m.Y')
                     ->sortable()
-                    ->toggleable(),
+                    ->toggleable(isToggledHiddenByDefault: true),
                     
                 TextColumn::make('sleep_date')
                     ->label('Дата заморозки')
                     ->date('d.m.Y')
                     ->sortable()
-                    ->toggleable(),
+                    ->toggleable(isToggledHiddenByDefault: true),
         
                 TextColumn::make('imei')
                     ->label('Имей')

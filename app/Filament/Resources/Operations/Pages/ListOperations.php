@@ -92,40 +92,58 @@ class ListOperations extends ListRecords
                     ->label('Запустить начисление абонплаты')
                     ->icon('heroicon-m-calculator')
                     ->schema([
+                        Section::make()
+                            ->columns(2)
+                            ->label('Параметры начисления')
+                            ->schema([
+                                  Select::make('payroll_type')
+                                    ->label('Выберите тип начисления')
+                                    ->columnSpan(2)
+                                    ->options([
+                                        'prepay' => 'Предоплата (Начало месяца)',
+                                        'postpay' => 'Постоплата (Конец месяца)'
+                                    ])
+                                    ->default('prepay'),
+                                    Select::make('period_month')
+                                        ->label('Выберите месяц начисления')
+                                        ->options([
+                                            'Jan' => 'Январь',
+                                            'Feb' => 'Февраль',
+                                            'Mar' => 'Март',
+                                            'Apr' => 'Апрель',
+                                            'May' => 'Май',
+                                            'Jun' => 'Июнь',
+                                            'Jul' => 'Июль',
+                                            'Aug' => 'Август',
+                                            'Sep' => 'Сентябрь',
+                                            'Oct' => 'Октябрь',
+                                            'Nov' => 'Ноябрь',
+                                            'Dec' => 'Декабрь',
+                                        ])
+                                        ->default(date('M'))
+                                        ->required(),
+                                    Select::make('period_year')
+                                        ->label('Выберите год начисления')
+                                        ->options(
+                                            array_combine(
+                                                range(date('Y'), date('Y') + 10),
+                                                range(date('Y'), date('Y') + 10)
+                                            )
+                                        )
+                                        ->default(date('Y'))
+                                        ->required(),
 
-                        Select::make('period_month')
-                            ->label('Выберите месяц начисления')
-                            ->options([
-                                'Jan' => 'Январь',
-                                'Feb' => 'Февраль',
-                                'Mar' => 'Март',
-                                'Apr' => 'Апрель',
-                                'May' => 'Май',
-                                'Jun' => 'Июнь',
-                                'Jul' => 'Июль',
-                                'Aug' => 'Август',
-                                'Sep' => 'Сентябрь',
-                                'Oct' => 'Октябрь',
-                                'Nov' => 'Ноябрь',
-                                'Dec' => 'Декабрь',
+                                ])
                             ])
-                            ->default(date('M'))
-                            ->required(),
-                        Select::make('period_year')
-                            ->label('Выберите год начисления')
-                            ->options(
-                                array_combine(
-                                    range(date('Y'), date('Y') + 10),
-                                    range(date('Y'), date('Y') + 10)
-                                )
-                            )
-                            ->default(date('Y'))
-                            ->required(),
-
-                    ])
+                        
                     ->action(function (array $data) {
+                        $cur_payroll_type = $data['payroll_type'];
                         //отбираем всех активных клиентов
-                        $clients = Client::query()->where('clients.is_active', true)->get();
+                        $clients = Client::query()
+                            ->where('is_active', true)
+                            ->where('payroll_type',$cur_payroll_type)
+                            ->get();
+                    
                         foreach ($clients as $client) {
                             //код_клиента
                             $client_id = $client->id;
@@ -139,13 +157,14 @@ class ListOperations extends ListRecords
                                 ->where('client_id', $client_id)
                                 ->where('operation_type_id', 1)
                                 ->get();
-
+                            //если начисления не было, создаем его
                             if (count($query) == 0) {
                                 //общая сумма операции
                                 $total = 0;
                                 
                                 //отбираем все авто клиента
                                 $autos = $client->autos;
+                                //если у клиента есть авто, то создаем начсиление operation_type_id => 1
                                 if (count($autos) <> 0) {
                                     $record = array(
                                     'client_id' => $client_id,
@@ -158,7 +177,7 @@ class ListOperations extends ListRecords
                                     'period_year' => $data['period_year'],
                                     'status' => 'approved'
                                     );
-
+                                    //создаем операцию
                                     $cur_operation = Operation::create($record);
 
                                     //Проходимся по всем авто клиента
@@ -169,10 +188,20 @@ class ListOperations extends ListRecords
                                                 $cur_price = $auto->tarif->price;
                                                 break;
                                             case 'sleep': 
-                                                $cur_price = $auto->sleep_tarif->price;
+                                                /* проверка дату заморозки.
+                                                */
+                                                $sleep_month = date('M', strtotime($auto->sleep_date));
+                                                $sleep_year = date('Y', strtotime($auto->sleep_date));
+                                                //если заморозка была в текущем месяце и тип начисления postpay
+                                                //, то начисляем по полной
+                                                if ($cur_payroll_type == 'postpay' && $sleep_month == $data['period_month'] && $sleep_year == $data['period_year']) {
+                                                    $cur_price = $auto->tarif->price;    
+                                                } else {
+                                                    $cur_price = $auto->sleep_tarif->price;
+                                                }
                                                 break;    
                                             case 'deleted':
-                                                $cur_price = 0;
+                                                $cur_price = $auto->tarif->price;
                                                 break;    
                                         }
 
@@ -184,38 +213,27 @@ class ListOperations extends ListRecords
                                             'auto_name' => $auto->name,
                                             'price' => $cur_price,
                                         );
-                                        
+                                        //добавляем инфо о авто в операцию
                                         OperationAuto::create($obj);
+
                                         /* проверка даты отключения.
                                             После отключения авто становится свободным
                                         */
+                                        //проверяем поле delete_date     
                                         if ($auto->delete_date !== null) {
                                             $delete_month = date('M', strtotime($auto->delete_date));
                                             $delete_year = date('Y', strtotime($auto->delete_date));
+
                                             if ($delete_month == $data['period_month'] && $delete_year == $data['period_year']) {
                                                 $auto['client_id'] = null;
-                                                $auto['status'] = 'deleted';
-                                                $auto['delete_date'] = null;
                                                 $auto['sleep_date'] = null;
+                                                $auto['status'] = 'deleted';
                                                 $auto->save();
-                                            }
-                                        }
-                                
-                                        /* проверка даты заморозки.
-                                        */
-                                        if ($auto->sleep_date !== null) {
-                                            $sleep_month = date('M', strtotime($auto->sleep_date));
-                                            $sleep_year = date('Y', strtotime($auto->sleep_date));
-                                            if ($sleep_month == $data['period_month'] && $sleep_year == $data['period_year']) {
-                                                $auto['status'] = 'sleep';
-                                                $auto->save();
-                                            }
-                                        }    
+                                            }   
+                                        }                    
                                     }    
 
                                     $cur_operation->total = -1*$total;
-                                    
-                                    
                                     $cur_operation->save();
                                    // $client->balance -= $total;
                                     $client->save();   

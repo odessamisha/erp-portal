@@ -60,7 +60,7 @@ class AutoObserver
         if ($auto->wasChanged('client_id') and $auto->getOriginal('client_id') == NULL and $payroll_type == 'prepay' and $prevStatus == 'active'){
             $this->adjustOperation($auto,$auto->tarif->price); 
         }
-        //
+        //восстановление из корзины
         if ($auto->wasChanged('client_id') and $payroll_type == 'prepay' and $prevStatus == 'deleted'){
             $this->adjustOperation($auto,$auto->tarif->price);   
             $auto->update(['status' => 'active']);
@@ -72,12 +72,13 @@ class AutoObserver
             return;
         }   
 
+        //выход из заморозки
         if ($newStatus == 'active' and $prevStatus == 'sleep' and $payroll_type == 'prepay'){
             $diff = $auto->tarif->price - $auto->sleep_tarif->price;
             $this->adjustOperation($auto,$diff);   
         }
         
-       
+       //удаление объекта
         if ($newStatus == 'deleted' and $payroll_type == 'prepay' and !$auto->wasChanged('client_id')){
             $auto->update(['client_id' => NULL]);
         }

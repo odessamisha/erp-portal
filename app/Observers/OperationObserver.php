@@ -38,6 +38,11 @@ https://pb.ua/short?5YYLS
                 $oprTotal = ($operation->total ?? 0);    
                 $this->adjustBalance($operation, $oprTotal);
                 
+                if ($operation->operation_flow == 'payroll' && $operation->operation_type_id  == 1 && $oprTotal <> 0){
+                    $full_message = "Нарахована абонплата за {$operation->period_month}-{$operation->period_year} на суму ".abs($operation->total)."грн. від {$operation->operation_ts}. 
+Ваш поточний баланс: {$operation->client->balance}грн.";
+                }
+
                 if ($operation->operation_flow == 'payroll' && $operation->operation_type_id  == 8){
                     $full_message = "Вам нарахована сумма ".abs($operation->total)."грн. від {$operation->operation_ts} за виконані роботи. 
 Ваш поточний баланс: {$operation->client->balance}грн."; 
