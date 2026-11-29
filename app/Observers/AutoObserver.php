@@ -57,7 +57,7 @@ class AutoObserver
             return;
         }
         //назначение авто клиенту
-        if ($auto->wasChanged('client_id') and $auto->getOriginal('client_id') == NULL and $prevStatus == 'active'){
+        if ($auto->wasChanged('client_id') and $auto->getOriginal('client_id') == NULL and $payroll_type == 'prepay' and $prevStatus == 'active'){
             $this->adjustOperation($auto,$auto->tarif->price); 
         }
         //
