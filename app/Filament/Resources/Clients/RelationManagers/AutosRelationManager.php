@@ -227,7 +227,9 @@ class AutosRelationManager extends RelationManager
                             'active' => 'Активный',
                             'sleep' => 'Хранение',
                             'deleted' => 'На удаление',
-                        }),
+                        })
+                        ->sortable()
+                        ->searchable(),
 
                 TextColumn::make('installation_date')
                     ->label('Дата установки')
