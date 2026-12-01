@@ -36,6 +36,7 @@ use Illuminate\Support\HtmlString;
 
 use function PHPUnit\Framework\assertNotTrue;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\DB;
 
 //use Illuminate\Pagination\CursorPaginator;
 use Filament\Tables\Filters\Filter;
@@ -179,32 +180,31 @@ class OperationsTable
                 Action::make('TestAction')
                     ->label('Тест сервиса')
                     ->action(function () {
-                        $messenger = new \App\Services\EchatMessanger();
-                        //$messenger->channel_connect();
-
-                        $message = new ClientMessage();
-                        $message->client_id = 4; // Замените на реальный ID клиента 
-                        $message->message_id = str()->random();
-                        $message->messenger = 'viber';
-                        $message->message = 'This is a test message from my Laravel application.';
-                        $message->status = 'sending';
-                        $message->type = 'outgoing_message';
-                        $message->save();
-                        /*
-                        $result = $messenger->messages_send([
-                            "message" => [
-                                "id" => str()->random(),
-                                "text" => "This is a test message from my Laravel application.",
-                            ],
-                            "contact" => [
-                                "number" => "+380674730054"
-                            ]  
-                        ]);
-                        //$messenger->channel_disconnect();
-                        //dd($result); // Выводим результат в дамп
-                        // Выводим результат в лог
-                        //\Log::info($result);
-                        */
+                        $payroll_operations = Operation::query()
+                            ->where('operation_type_id',1)
+                            ->whereNull('note')
+                            ->get();
+                        foreach($payroll_operations as $payroll)
+                            {
+                                if($payroll->client->client_type == 'business')
+                                    {
+                                       $payroll_id = $payroll->id;
+                                        $payroll_types = DB::table('operation_autos')
+                                            ->select(DB::raw('count(*) as price_count, price'))
+                                            ->where('operation_id',$payroll_id)
+                                            ->groupBy('price')
+                                            ->get();
+                                        $note ='';    
+                                        foreach($payroll_types as $item){
+                                            $price = $item->price;
+                                            $price_count = $item->price_count;
+                                            $note = $note . "Тариф {$price}грн. -- {$price_count}шт.\n";
+                                        }    
+                                        $payroll->note = $note;
+                                        $payroll->save();
+                                    }  
+                            }    
+                          
                     })    
             ]);
     }

@@ -133,6 +133,19 @@ class OperationsRelationManager extends RelationManager
                     ->money('uah')
                     ->searchable()
                     ->sortable(),
+
+                    TextColumn::make('note')
+                    ->label('Содержание')
+                    //->html()
+                    ->limit(50)
+                    ->searchable()
+                    ->tooltip(function (TextColumn $column): ?string {
+                        $state = $column->getState();
+                        if (strlen($state) <= $column->getCharacterLimit()) {
+                            return null;
+                        }
+                        return $state; // показує повний текст у тултіпі, якщо він обрізаний
+                    })    ,
                     
                     TextColumn::make('operation_ts')
                     ->label('Дата операции')

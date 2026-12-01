@@ -23,6 +23,7 @@ use Illuminate\Support\Facades\Auth;
 use Sashalenz\Privat24BusinessApi\Privat24BusinessApi;
 use Illuminate\Pagination\CursorPaginator;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Facades\DB;
 
 class ListOperations extends ListRecords
 {
@@ -186,6 +187,7 @@ class ListOperations extends ListRecords
                                         switch ($auto->status) {
                                             case 'active': 
                                                 $cur_price = $auto->tarif->price;
+                                                $cur_price_description = $auto->tarif->name;  
                                                 break;
                                             case 'sleep': 
                                                 /* проверка дату заморозки.
@@ -195,13 +197,16 @@ class ListOperations extends ListRecords
                                                 //если заморозка была в текущем месяце и тип начисления postpay
                                                 //, то начисляем по полной
                                                 if ($cur_payroll_type == 'postpay' && $sleep_month == $data['period_month'] && $sleep_year == $data['period_year']) {
-                                                    $cur_price = $auto->tarif->price;    
+                                                    $cur_price = $auto->tarif->price;
+                                                    $cur_price_description = $auto->tarif->name;    
                                                 } else {
                                                     $cur_price = $auto->sleep_tarif->price;
+                                                    $cur_price_description = $auto->sleep_tarif->name;
                                                 }
                                                 break;    
                                             case 'deleted':
                                                 $cur_price = $auto->tarif->price;
+                                                $cur_price_description = $auto->tarif->name;
                                                 break;    
                                         }
 
@@ -211,7 +216,7 @@ class ListOperations extends ListRecords
                                             'operation_id' => $cur_operation->id,
                                             'auto_id' => $auto->id,
                                             'auto_name' => $auto->name,
-                                            'price' => $cur_price,
+                                            'price' => $cur_price_description,
                                         );
                                         //добавляем инфо о авто в операцию
                                         OperationAuto::create($obj);
@@ -234,6 +239,19 @@ class ListOperations extends ListRecords
                                     }    
 
                                     $cur_operation->total = -1*$total;
+                                    
+                                    $payroll_types = DB::table('operation_autos')
+                                            ->select(DB::raw('count(*) as price_count, price'))
+                                            ->where('operation_id',$cur_operation->id)
+                                            ->groupBy('price')
+                                            ->get();
+                                    $note ='';    
+                                    foreach($payroll_types as $item){
+                                        $price = $item->price;
+                                        $price_count = $item->price_count;
+                                        $note = $note . "Тариф {$price}грн. -- {$price_count}шт.\n";
+                                    }    
+                                    $cur_operation->note = $note;
                                     $cur_operation->save();
                                    // $client->balance -= $total;
                                     $client->save();   

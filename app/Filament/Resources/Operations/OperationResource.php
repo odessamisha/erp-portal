@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Operations;
 
 use App\Filament\Resources\Operations\Pages\CreateOperation;
+use App\Filament\Resources\Operations\Pages\DetailOperation;
 use App\Filament\Resources\Operations\Pages\EditOperation;
 use App\Filament\Resources\Operations\Pages\ListOperations;
 use App\Filament\Resources\Operations\Pages\ViewOperation;
@@ -54,6 +55,7 @@ class OperationResource extends Resource
             'create' => CreateOperation::route('/create'),
             'view' => ViewOperation::route('/{record}'),
             'edit' => EditOperation::route('/{record}/edit'),
+            'detail' => DetailOperation::route('/{record}/detail')
         ];
     }
 }

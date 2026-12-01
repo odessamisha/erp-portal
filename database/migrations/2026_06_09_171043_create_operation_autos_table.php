@@ -16,7 +16,7 @@ return new class extends Migration
             $table->foreignId('operation_id')->constrained('operations')->cascadeOnDelete();
             $table->unsignedInteger('auto_id');
             $table->string('auto_name');
-            $table->unsignedBigInteger('price');
+            $table->string('price');
             $table->timestamps();
         });
     }
