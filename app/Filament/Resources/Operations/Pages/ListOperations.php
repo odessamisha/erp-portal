@@ -97,14 +97,26 @@ class ListOperations extends ListRecords
                             ->columns(2)
                             ->label('Параметры начисления')
                             ->schema([
-                                  Select::make('payroll_type')
+                                Select::make('client_type')
+                                    ->label('Выберите тип клиентов')
+                                    ->columnSpan(2)
+                                    
+                                    ->options([
+                                        'private' => 'Физические лица',
+                                        'business' => 'Юридические лица',
+                                    ])
+                                    ->default('private'),  
+
+                                Select::make('payroll_type')
                                     ->label('Выберите тип начисления')
                                     ->columnSpan(2)
                                     ->options([
                                         'prepay' => 'Предоплата (Начало месяца)',
                                         'postpay' => 'Постоплата (Конец месяца)'
                                     ])
-                                    ->default('prepay'),
+                                    ->default('prepay')
+                                    ->live(),
+
                                     Select::make('period_month')
                                         ->label('Выберите месяц начисления')
                                         ->options([
@@ -139,10 +151,13 @@ class ListOperations extends ListRecords
                         
                     ->action(function (array $data) {
                         $cur_payroll_type = $data['payroll_type'];
+                        $client_type = $data['client_type'];
+
                         //отбираем всех активных клиентов
                         $clients = Client::query()
                             ->where('is_active', true)
                             ->where('payroll_type',$cur_payroll_type)
+                            ->where('client_type', $client_type)
                             ->get();
                     
                         foreach ($clients as $client) {

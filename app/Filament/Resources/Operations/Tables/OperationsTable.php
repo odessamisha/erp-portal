@@ -81,10 +81,6 @@ class OperationsTable
                     ->label('Сумма операции')
                     ->money('UAH')
                     ->sortable()
-                    ->summarize([
-                        Sum::make(),
-                    
-                    ])
                     ->searchable(),
 
 
