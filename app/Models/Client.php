@@ -64,5 +64,27 @@ class Client extends Model
         return $this->hasMany(Operation::class);
     }
 
+    public function handleCreditLimit()
+    {
+        // Пересчитываем кредитный лимит клиента на основе его 2 последних операций
+        $newCreditLimit = $this->operations()
+            ->orderBy('created_at', 'desc')
+            ->where('operation_type_id', 1)
+            ->take(2)->sum('total');
+            
+        //количество операций за последние 2 месяца
+        $colOperations = $this->operations()
+            ->orderBy('created_at', 'desc')
+            ->where('operation_type_id', 1)
+            ->take(2)
+            ->count();    
+        //если операций меньше 2, то удваиваем кредитный лимит  
+        if ($colOperations < 2) {
+            $newCreditLimit = 2*$newCreditLimit;
+        }
+        $this->credit_balance = $newCreditLimit;
+        $this->save();
+    }
+
 
 }

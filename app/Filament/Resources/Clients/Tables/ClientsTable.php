@@ -209,7 +209,16 @@ class ClientsTable
 
                 Action::make('AddAuto')
                     ->label('Добавить авто')
-                    ->url('/admin/autos/create')
+                    ->url('/admin/autos/create'),
+
+                Action::make('handleCreditLimit')
+                    ->label('Пересчитать кредитный лимит')
+                    ->action(function (array $data){
+                        $clients = Client::all();
+                        foreach ($clients as $client){
+                            $client->handleCreditLimit();
+                        }
+                    }),    
             ]);
     }
 }
