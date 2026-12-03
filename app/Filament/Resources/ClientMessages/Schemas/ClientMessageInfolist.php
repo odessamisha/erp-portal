@@ -20,6 +20,18 @@ class ClientMessageInfolist
                 
                 TextEntry::make('status')
                 ->label('Статус')
+                ->colors([
+                        'primary' => 'sending',
+                        'success' => 'delivered',
+                        'danger' => 'error',
+                    ])
+                ->formatStateUsing(fn (string $state): string => match ($state) {
+                        'sending' => 'Отправка',
+                        'prepared' => 'Подготовлено',
+                        'delivered' => 'Доставлено',
+                        'read' => 'Прочитано',
+                        'error' => 'Ошибка',
+                        })    
                 ->badge(),
 
                 TextEntry::make('created_at')

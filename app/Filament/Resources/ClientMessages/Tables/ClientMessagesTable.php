@@ -13,6 +13,11 @@ use Malzariey\FilamentDaterangepickerFilter\Filters\DateRangeFilter;
 use Filament\Tables\Filters\Filter;
 use Illuminate\Database\Eloquent\Builder;
 use Filament\Tables\Filters\SelectFilter;
+use Filament\Actions\ActionGroup;
+use Filament\Tables\Enums\RecordActionsPosition;
+use Filament\Tables\Filters\QueryBuilder;
+use Filament\QueryBuilder\Constraints\SelectConstraint;
+
 
 
 class ClientMessagesTable
@@ -20,6 +25,7 @@ class ClientMessagesTable
     public static function configure(Table $table): Table
     {
         return $table
+            ->persistFiltersInSession()
             ->columns([
                 TextColumn::make('client.name')
                     ->label('Название Клиента')
@@ -118,12 +124,27 @@ class ClientMessagesTable
                         'Telegram' => 'Telegram',
                         'Whatsapp' => 'Whatsapp',
                         'Other' => 'Без мессенджера'
-                    ])        
+                    ]),        
+
+                        
+                QueryBuilder::make()
+                ->constraints([
+                    SelectConstraint::make('client.client_type')
+                        ->label('Тип клиента')
+                        ->options([
+                            'private' => 'Физическое лицо',
+                            'business' => 'Юридическое лицо',
+                        ]),
+                ])
+
             ])
             ->recordActions([
-                ViewAction::make(),
-                Action::make('resend')
+                //ViewAction::make(),
+
+                ActionGroup::make([
+                    Action::make('resend')
                     ->label('Отправить повторно')
+                    ->icon('heroicon-o-chat-bubble-left-right')
                     ->action(function ($record) {
                         // Логика для повторной отправки сообщения
                         $record->send();
@@ -131,8 +152,9 @@ class ClientMessagesTable
                     ->requiresConfirmation()
                     ->color('success'),
 
-               // EditAction::make(),
-            ])
+                    ViewAction::make(),
+                ])
+            ],position: RecordActionsPosition::BeforeColumns)
             ->toolbarActions([
                 BulkActionGroup::make([
                    // DeleteBulkAction::make(),
