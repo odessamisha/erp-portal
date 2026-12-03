@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\ClientMessages\Tables;
 
+use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
@@ -121,6 +122,15 @@ class ClientMessagesTable
             ])
             ->recordActions([
                 ViewAction::make(),
+                Action::make('resend')
+                    ->label('Отправить повторно')
+                    ->action(function ($record) {
+                        // Логика для повторной отправки сообщения
+                        $record->send();
+                    })
+                    ->requiresConfirmation()
+                    ->color('success'),
+
                // EditAction::make(),
             ])
             ->toolbarActions([
