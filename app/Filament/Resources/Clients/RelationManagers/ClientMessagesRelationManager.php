@@ -93,7 +93,7 @@ class ClientMessagesRelationManager extends RelationManager
                     
                     
                 TextColumn::make('error_message')
-                    ->label('Ошибка')
+                    ->label('Сообщение о доставке')
                     ->wrap()
                     ->limit(50)
                     ->sortable()

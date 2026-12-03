@@ -71,7 +71,7 @@ class ClientMessagesTable
                         }),
 
                 TextColumn::make('error_message')
-                    ->label('Ошибка')
+                    ->label('Сообщение о доставке')
                     ->wrap()
                     ->limit(50)
                     ->sortable()
@@ -143,14 +143,23 @@ class ClientMessagesTable
 
                 ActionGroup::make([
                     Action::make('resend')
-                    ->label('Отправить повторно')
-                    ->icon('heroicon-o-chat-bubble-left-right')
-                    ->action(function ($record) {
-                        // Логика для повторной отправки сообщения
-                        $record->send();
-                    })
-                    ->requiresConfirmation()
-                    ->color('success'),
+                        ->label('Отправить повторно')
+                        ->icon('heroicon-o-chat-bubble-left-right')
+                        ->action(function ($record) {
+                            // Логика для повторной отправки сообщения
+                            $record->send();
+                        })
+                        ->requiresConfirmation()
+                        ->color('success'),
+
+                    Action::make('manualSend')
+                        ->label('Отправить вручную')
+                        ->icon('heroicon-m-envelope')
+                        ->action(function ($record) {
+                            $record->manualSend();
+                        })
+                        ->requiresConfirmation()
+                        ->color('success'),
 
                     ViewAction::make(),
                 ])
