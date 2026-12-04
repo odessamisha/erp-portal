@@ -362,6 +362,7 @@ class ListOperations extends ListRecords
                                                 'transaction_total' => $tx->SUM,
                                                 'status' => 'pending',
                                                 'active' => true,
+                                                'provider_id' => $data['provider_id'],
                                                 'note' => $tx->AUT_CNTR_NAM.' => ('.$provider->name.') '.$tx->OSND
                                             );
                                             //сохраняем операцию в базе

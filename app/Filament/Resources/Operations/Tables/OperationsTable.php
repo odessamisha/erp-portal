@@ -44,6 +44,8 @@ use Malzariey\FilamentDaterangepickerFilter\Fields\DateRangePicker;
 use Malzariey\FilamentDaterangepickerFilter\Filters\DateRangeFilter;
 use Filament\Tables\Filters\SelectFilter;
 use Illuminate\Database\Eloquent\Collection;
+use Filament\Tables\Filters\QueryBuilder;
+use Filament\QueryBuilder\Constraints\SelectConstraint;
 
 class OperationsTable
 {
@@ -64,6 +66,14 @@ class OperationsTable
                     ->openUrlInNewTab()
                     ->sortable()
                     ->searchable(),
+
+                TextColumn::make('client.client_type')
+                    ->label('Тип клиента')
+                    ->badge()
+                    ->sortable()
+                    ->searchable(),
+                    
+                    
                 TextColumn::make('operation_flow')
                     ->label('Операция')
                     ->badge()
@@ -116,14 +126,23 @@ class OperationsTable
             ->filters([
                 //
                 DateRangeFilter::make('operation_ts')
-                    ->label('Дата операции'),
-                
+                    ->label('Дата операции'),  
+
                 SelectFilter::make('provider_id')
                     ->label('Получатель платежа')
                     ->relationship('provider', 'name')
                     ->multiple()
                     ->placeholder('Выберите получателя платежа'),    
                 
+                QueryBuilder::make()
+                ->constraints([
+                    SelectConstraint::make('client.client_type')
+                        ->label('Тип клиента')
+                        ->options([
+                            'private' => 'Физическое лицо',
+                            'business' => 'Юридическое лицо',
+                        ]),
+                ])
             ],)             
             ->selectable()
             ->defaultSort('operation_ts','desc')
