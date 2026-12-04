@@ -90,7 +90,8 @@ class OperationsTable
                 TextColumn::make('provider.name')
                     ->label('Получатель платежа')
                     ->sortable()
-                    ->searchable(),    
+                    ->searchable()
+                    ->toggleable(isToggledHiddenByDefault: true),    
 
                 TextColumn::make('note')
                     ->label('Содержание')
