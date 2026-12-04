@@ -6,21 +6,17 @@ use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
-use Filament\Forms\Components\Textarea;
-use Filament\Forms\Components\Toggle;
 use Filament\Forms\Components\ToggleButtons;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Schema;
 use Filament\Schemas\Components\Section;
 use Filament\Support\Icons\Heroicon;
-use Filament\Tables\Columns\ToggleColumn;
-use Tiptap\Nodes\Text;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Components\Fieldset;
-use Illuminate\Foundation\Auth\User;
 use Illuminate\Support\Facades\Auth;
+use App\Models\Client;
 
 class ClientForm
 {
@@ -42,6 +38,7 @@ class ClientForm
                                         ->columnSpan(2)
                                         ->label('Название клиента')
                                         ->maxLength(255)
+                                        ->unique(Client::class, 'name', ignoreRecord: true)
                                         ->required(),
 
                                     Select::make('client_type')
@@ -189,6 +186,12 @@ class ClientForm
 
                                     TextInput::make('delivery_address')
                                         ->label('Почтовый адрес (Укр Почта/Новая Почта):'),
+                                    
+                                    Select::make('exchange_id')
+                                        ->label('Тип документооборота:')
+                                        ->relationship('exchange', 'name')
+                                        ->default(4),
+                                       
 
                                     TextInput::make('contact_name')
                                         ->label('Контактное лицо:')
@@ -220,12 +223,16 @@ class ClientForm
                                         ->label('Код ОКПО:')
                                         ->placeholder('Введите Код ОКПО клиента'),
 
+                                    DatePicker::make('call_date')
+                                        ->label('Дата последнего звонка:')
+                                        ->placeholder('Введите дату последнего звонка'),    
                                      
                                 ]), 
                             Section::make()
                                 ->hidden(fn (Get $get): bool => $get('client_type') == 'private')
                                 ->columnSpan(2)
                                 ->schema([
+                                        
                                     RichEditor::make('contact_additional_info')
                                         ->label('Дополнительная контактная информация')
                                         ->columnSpanFull()   
