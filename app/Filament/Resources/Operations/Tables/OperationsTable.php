@@ -42,6 +42,7 @@ use Illuminate\Support\Facades\DB;
 use Filament\Tables\Filters\Filter;
 use Malzariey\FilamentDaterangepickerFilter\Fields\DateRangePicker;
 use Malzariey\FilamentDaterangepickerFilter\Filters\DateRangeFilter;
+use Filament\Tables\Filters\SelectFilter;
 use Illuminate\Database\Eloquent\Collection;
 
 class OperationsTable
@@ -49,6 +50,8 @@ class OperationsTable
     public static function configure(Table $table): Table
     {
         return $table
+            ->persistFiltersInSession()
+            ->persistColumnSearchesInSession()
             ->columns([
                 TextColumn::make('client.name')
                     ->label('Название клиента')
@@ -84,6 +87,10 @@ class OperationsTable
                     ->sortable()
                     ->searchable(),
 
+                TextColumn::make('provider.name')
+                    ->label('Получатель платежа')
+                    ->sortable()
+                    ->searchable(),    
 
                 TextColumn::make('note')
                     ->label('Содержание')
@@ -109,6 +116,12 @@ class OperationsTable
                 //
                 DateRangeFilter::make('operation_ts')
                     ->label('Дата операции'),
+                
+                SelectFilter::make('provider_id')
+                    ->label('Получатель платежа')
+                    ->relationship('provider', 'name')
+                    ->multiple()
+                    ->placeholder('Выберите получателя платежа'),    
                 
             ],)             
             ->selectable()

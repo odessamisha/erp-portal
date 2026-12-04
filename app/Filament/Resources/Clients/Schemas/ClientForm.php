@@ -101,7 +101,7 @@ class ClientForm
                                         ->default(0)
                                         ->prefix('UAH')
                                         //->inlineLabel()
-                                        //->readOnly(fn (string $operation): bool => $operation === 'edit')
+                                        ->readOnly(fn (string $operation): bool => $operation === 'edit')
                                         ,
                                         
                                     ToggleButtons::make('is_locked')
@@ -190,6 +190,7 @@ class ClientForm
                                     Select::make('exchange_id')
                                         ->label('Тип документооборота:')
                                         ->relationship('exchange', 'name')
+                                        ->required()
                                         ->default(4),
                                        
 
@@ -221,7 +222,8 @@ class ClientForm
                                         
                                     TextInput::make('bank_account')
                                         ->label('Код ОКПО:')
-                                        ->placeholder('Введите Код ОКПО клиента'),
+                                        ->placeholder('Введите Код ОКПO клиента')
+                                        ->required(fn (Get $get): bool => $get('client_type') == 'business'),
 
                                     DatePicker::make('call_date')
                                         ->label('Дата последнего звонка:')
@@ -259,7 +261,7 @@ class ClientForm
 
                         Select::make('server_id')
                             ->label('Адрес сервера:')
-                            ->default(7)
+                            ->default(1)
                             ->required()
                             ->relationship('server', 'name'),
                         TextInput::make('access_token')

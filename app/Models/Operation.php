@@ -11,7 +11,7 @@ class Operation extends Model
 {
     protected $fillable = ['client_id','user_id','operation_flow','operation_type_id','operation_ts','operation_code',
                             'operation_ref','period_year','period_month','note','attachment','total','transaction_total', 
-                            'linked_operation_id','status','active'];
+                            'linked_operation_id','provider_id','status','active'];
     protected $casts = [
         'active' => 'boolean',
     ];
@@ -19,6 +19,10 @@ class Operation extends Model
 
     public function client(): BelongsTo{
         return $this->belongsTo(Client::class);
+    }
+
+    public function provider(): BelongsTo{
+        return $this->belongsTo(Provider::class);
     }
 
     public function operation_type(): BelongsTo{
