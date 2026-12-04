@@ -17,19 +17,22 @@ class ListClients extends ListRecords
     public function getTabs(): array
     {
         return [
-            'all' => Tab::make()->label('Активные клиенты')
-                ->modifyQueryUsing(function (Builder $query) {
-                    return $query->where('is_active',true);
-                })
-            ,
             'private' => Tab::make()->label('Физ. лица')
                 ->modifyQueryUsing(function (Builder $query) {
                     return $query->where('client_type','private');
                 }),
-            'business' => Tab::make()->label('Юр. лица')
+            'business_l' => Tab::make()->label('Юр. лица (Лена)')
                 ->modifyQueryUsing(function (Builder $query) {
-                    return $query->where('client_type','business');
+                    return $query->where('client_type','business')->where('provider_id',5);
                 }),
+            'business_s' => Tab::make()->label('Юр. лица (Степан)')
+                ->modifyQueryUsing(function (Builder $query) {
+                    return $query->where('client_type','business')->where('provider_id',3);
+                }),    
+            'business_a' => Tab::make()->label('Юр. лица (Артем)')
+                ->modifyQueryUsing(function (Builder $query) {
+                    return $query->where('client_type','business')->where('provider_id',2);
+                }),    
             'dolgi' => Tab::make()->label('Должники')
                 ->modifyQueryUsing(function (Builder $query) {
                     return $query->where('balance','<',0);

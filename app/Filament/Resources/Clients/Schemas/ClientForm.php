@@ -41,10 +41,11 @@ class ClientForm
                                     TextInput::make('name')
                                         ->columnSpan(2)
                                         ->label('Название клиента')
+                                        ->maxLength(255)
                                         ->required(),
 
                                     Select::make('client_type')
-                                        ->default('private')
+                                        ->default('business')
                                         ->label('Тип клиента')
                                         ->options(['private' => 'Физ. лицо', 'business' => 'Юр. лицо'])
                                         ->required()
@@ -52,7 +53,7 @@ class ClientForm
                                         ,
                                     Select::make('payroll_type')
                                         ->label('Тип начисления')
-                                        ->default('prepay')
+                                        ->default('postpay')
                                         ->options(['prepay' => 'Предоплата (PREPAY)', 'postpay' => 'По факту (POSTPAY)'])
                                         ->required()
                                         ,
@@ -190,12 +191,14 @@ class ClientForm
                                         ->label('Почтовый адрес (Укр Почта/Новая Почта):'),
 
                                     TextInput::make('contact_name')
-                                        ->label('Контактное лицо:'),
+                                        ->label('Контактное лицо:')
+                                        ->placeholder('Введите имя контактного лица'),
 
                                     TextInput::make('contact_phone')
                                         ->label('Контактный номер телефона:')
                                         ->tel()
                                         ->telRegex('/^[+]*[(]{0,1}[0-9]{1,4}[)]{0,1}[-\s\.\/0-9]*$/')
+                                        ->default('+380')
                                         ->trim()
                                 ]),
                             Section::make()
@@ -205,16 +208,28 @@ class ClientForm
                                         ->label('Имя бухгалтера:'),
                                     TextInput::make('buhgalter_phone')
                                         ->label('Номер телефона бухгалтера:')
+                                         ->telRegex('/^[+]*[(]{0,1}[0-9]{1,4}[)]{0,1}[-\s\.\/0-9]*$/')
+                                        ->default('+380')
+                                        ->trim()
                                         ->tel(),
                                     TextInput::make('buhgalter_email')
                                         ->label('Email бухгалтера:')
-                                        ->email(),
-
+                                        ->placeholder('user1@example.com, user2@example.com'),
+                                        
                                     TextInput::make('bank_account')
-                                        ->label('Расчетный счет:')
-                                        ->email()
-                                ])
+                                        ->label('Код ОКПО:')
+                                        ->placeholder('Введите Код ОКПО клиента'),
 
+                                     
+                                ]), 
+                            Section::make()
+                                ->hidden(fn (Get $get): bool => $get('client_type') == 'private')
+                                ->columnSpan(2)
+                                ->schema([
+                                    RichEditor::make('contact_additional_info')
+                                        ->label('Дополнительная контактная информация')
+                                        ->columnSpanFull()   
+                                ])
 
                         ]),
                     Tab::make('Документооборот')

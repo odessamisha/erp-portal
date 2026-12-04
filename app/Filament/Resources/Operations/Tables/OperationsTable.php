@@ -80,6 +80,7 @@ class OperationsTable
                 TextColumn::make('total')
                     ->label('Сумма операции')
                     ->money('UAH')
+                    ->summarize(Sum::make())
                     ->sortable()
                     ->searchable(),
 
