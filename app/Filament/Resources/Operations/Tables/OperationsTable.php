@@ -20,9 +20,7 @@ use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Tables\Columns\Layout\Split;
-//use Filament\Schemas\Components\Section;
-use Filament\Tables\Columns\Summarizers\Average;
-use Filament\Tables\Columns\Summarizers\Range;
+
 use Filament\Tables\Columns\Summarizers\Sum;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Enums\FiltersLayout;
@@ -43,9 +41,7 @@ use Filament\Tables\Filters\Filter;
 use Malzariey\FilamentDaterangepickerFilter\Fields\DateRangePicker;
 use Malzariey\FilamentDaterangepickerFilter\Filters\DateRangeFilter;
 use Filament\Tables\Filters\SelectFilter;
-use Illuminate\Database\Eloquent\Collection;
-use Filament\Tables\Filters\QueryBuilder;
-use Filament\QueryBuilder\Constraints\SelectConstraint;
+
 
 class OperationsTable
 {
@@ -134,15 +130,23 @@ class OperationsTable
                     ->multiple()
                     ->placeholder('Выберите получателя платежа'),    
                 
-                QueryBuilder::make()
-                ->constraints([
-                    SelectConstraint::make('client.client_type')
-                        ->label('Тип клиента')
-                        ->options([
-                            'private' => 'Физическое лицо',
-                            'business' => 'Юридическое лицо',
-                        ]),
-                ])
+                SelectFilter::make('client.client_type')
+                    ->label('Тип клиента')
+                    ->options([
+                        'private' => 'Физическое лицо',
+                        'business' => 'Юридическое лицо',
+                    ])
+                    ->modifyQueryUsing(function (Builder $query, array $data) {
+                        if (isset($data['value']) and $data['value'] !== '') {
+                            $query->whereHas('client', function (Builder $query) use ($data) {
+                                $query->where('client_type', $data['value']);
+                            });
+                        } else {
+                            return $query;
+                        }
+
+                        
+                }),
             ],)             
             ->selectable()
             ->defaultSort('operation_ts','desc')
