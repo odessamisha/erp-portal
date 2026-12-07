@@ -124,18 +124,26 @@ class ClientMessagesTable
                         'Telegram' => 'Telegram',
                         'Whatsapp' => 'Whatsapp',
                         'Other' => 'Без мессенджера'
-                    ]),        
+                    ]),   
+
+                SelectFilter::make('client.client_type')
+                    ->label('Тип клиента')
+                    ->options([
+                        'private' => 'Физическое лицо',
+                        'business' => 'Юридическое лицо',
+                    ])
+                    ->modifyQueryUsing(function (Builder $query, array $data) {
+                        if (isset($data['value']) and $data['value'] !== '') {
+                            $query->whereHas('client', function (Builder $query) use ($data) {
+                                $query->where('client_type', $data['value']);
+                            });
+                        } else {
+                            return $query;
+                        }
 
                         
-                QueryBuilder::make()
-                ->constraints([
-                    SelectConstraint::make('client.client_type')
-                        ->label('Тип клиента')
-                        ->options([
-                            'private' => 'Физическое лицо',
-                            'business' => 'Юридическое лицо',
-                        ]),
-                ])
+                    }),
+                        
 
             ])
             ->recordActions([

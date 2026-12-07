@@ -26,12 +26,15 @@ use App\Filament\Resources\AutoResource;
 use Carbon\Carbon;
 use Filament\Actions\ActionGroup;
 use Filament\Tables\Enums\RecordActionsPosition;
+use Filament\Tables\Filters\Filter;
 
 class ClientsTable
 {
     public static function configure(Table $table): Table
     {
         return $table
+            ->persistFiltersInSession()
+            ->persistSortInSession()
             ->columns([
                 IconColumn::make('is_active')
                     ->label('#')
@@ -100,6 +103,14 @@ class ClientsTable
             ->defaultSort('balance','asc')
             ->filters([
                 //
+                Filter::make('is_locked')
+                    ->label('Без объектов')
+                    ->query(function (Builder $query): Builder {
+                        return $query
+                        ->whereHas('autos', function (Builder $query) {
+                            $query->where('is_active', true);
+                        }, '=', 0);
+                    }),
             ])
             ->recordActions([
                 ActionGroup::make([
@@ -213,6 +224,8 @@ class ClientsTable
 
                 Action::make('handleCreditLimit')
                     ->label('Пересчитать кредитный лимит')
+                    ->icon('heroicon-o-currency-dollar')
+                    ->requiresConfirmation()
                     ->action(function (array $data){
                         $clients = Client::all();
                         foreach ($clients as $client){

@@ -115,7 +115,7 @@ class OperationForm
                                 ->columnSpan(2),
                             Select::make('status')
                                 ->label('Статус операции')
-                                ->options(['pending' => 'В процесса', 'approved' => 'Подтверждена'])
+                                ->options(['pending' => 'В процессе', 'approved' => 'Подтверждена'])
                                 ->default('approved')
                                 //->readOnly()
                                 ->required(),
