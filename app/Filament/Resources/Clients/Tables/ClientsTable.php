@@ -125,7 +125,7 @@ class ClientsTable
                // BulkActionGroup::make([
                //     DeleteBulkAction::make(),
                // ]),
-                //CreateAction::make()->label('Добавить клиента'),
+                CreateAction::make()->label('Добавить клиента'),
                             
                 Action::make('SearchObjects')
                     ->label('Поиск объектов по коду клиента')
@@ -218,10 +218,7 @@ class ClientsTable
                     }
                 }),  
 
-                Action::make('AddAuto')
-                    ->label('Добавить авто')
-                    ->url('/admin/autos/create'),
-
+            
                 Action::make('handleCreditLimit')
                     ->label('Пересчитать кредитный лимит')
                     ->icon('heroicon-o-currency-dollar')
