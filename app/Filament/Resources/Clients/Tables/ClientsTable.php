@@ -125,7 +125,7 @@ class ClientsTable
                // BulkActionGroup::make([
                //     DeleteBulkAction::make(),
                // ]),
-                CreateAction::make()->label('Добавить клиента'),
+                //CreateAction::make()->label('Добавить клиента'),
                             
                 Action::make('SearchObjects')
                     ->label('Поиск объектов по коду клиента')
