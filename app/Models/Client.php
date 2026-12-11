@@ -35,6 +35,11 @@ class Client extends Model
         return $this->hasMany(ClientMessage::class);
     }
 
+    public function client_events(): HasMany
+    {
+        return $this->hasMany(ClientEvent::class);
+    }
+
     public function server(): BelongsTo
     {
         return $this->belongsTo(Server::class);

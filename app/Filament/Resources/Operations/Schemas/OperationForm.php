@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Operations\Schemas;
 
+use App\Enums\MonthName;
 use App\Models\Client;
 use App\Models\User;
 use App\Models\OperationType;
@@ -134,20 +135,7 @@ class OperationForm
                             Select::make('period_month')
                                 ->label('Месяц операции')
                                 ->required()
-                                ->options([
-                                    'Jan' => 'Январь',
-                                    'Feb' => 'Февраль',
-                                    'Mar' => 'Март',
-                                    'Apr' => 'Апрель',
-                                    'May' => 'Май',
-                                    'Jun' => 'Июнь',
-                                    'Jul' => 'Июль',
-                                    'Aug' => 'Август',
-                                    'Sep' => 'Сентябрь',
-                                    'Oct' => 'Октябрь',
-                                    'Nov' => 'Ноябрь',
-                                    'Dec' => 'Декабрь',
-                                ]),
+                                ->options(MonthName::class),
 
                             DateTimePicker::make('operation_ts')
                                 ->label('Дата операции')

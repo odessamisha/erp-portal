@@ -14,6 +14,7 @@ class Operation extends Model
                             'linked_operation_id','provider_id','status','active'];
     protected $casts = [
         'active' => 'boolean',
+        'period_month' =>MonthName::class
     ];
 
 

@@ -26,7 +26,7 @@ https://pb.ua/short?5YYLS
 
 Призначення платежу:  Оплата за послуги GPS моніторингу транспорта 
 
-Особистий рахунок - Ваш логин (или Номер телефона)
+Особистий рахунок - Ваш логин (або Номер телефону)
 
 !!!ПРОХАННЯ ПІСЛЯ ОПЛАТИ – ВІДПИШИТЬСЯ!!!!';
 
@@ -39,7 +39,7 @@ https://pb.ua/short?5YYLS
                 $this->adjustBalance($operation, $oprTotal);
                 
                 if ($operation->operation_flow == 'payroll' && $operation->operation_type_id  == 1 && $oprTotal <> 0){
-                    $full_message = "Нарахована абонплата за {$operation->period_month}-{$operation->period_year} на суму ".abs($operation->total)."грн. від {$operation->operation_ts}. 
+                    $full_message = "Нарахована абонплата за {$operation->period_month->getUkrLabel()} {$operation->period_year}р. на суму ".abs($operation->total)."грн. від {$operation->operation_ts}. 
 Ваш поточний баланс: {$operation->client->balance}грн.";
                 }
 
@@ -106,13 +106,13 @@ https://pb.ua/short?5YYLS
         else{
             if ($originalTotal == 0){
                     $cur_balance = $operation->client->balance + $operation->total ?? 0;
-                    $full_message = "Нарахована абонплата за {$operation->period_month}-{$operation->period_year} на суму ".abs($diff)."грн. від {$operation->operation_ts}. 
+                    $full_message = "Нарахована абонплата за {$operation->period_month->getUkrLabel()} {$operation->period_year}р. на суму ".abs($diff)."грн. від {$operation->operation_ts}. 
 Ваш поточний баланс: {$cur_balance}грн.";
                     
              }
             else {
                 $cur_balance = $operation->client->balance;    
-                $full_message = "Перерахована абонплата за {$operation->period_month}-{$operation->period_year} на суму ".abs($diff)."грн. від {$operation->operation_ts}. 
+                $full_message = "Перерахована абонплата за {$operation->period_month->getUkrLabel()} {$operation->period_year}р. на суму ".abs($diff)."грн. від {$operation->operation_ts}. 
 Ваш поточний баланс: {$cur_balance}грн.";
             }
         }

@@ -2,43 +2,22 @@
 
 namespace App\Filament\Resources\Operations\Tables;
 
-use App\Models\Auto;
+//use App\Models\Auto;
 
-use App\Models\ClientMessage;
+//use App\Models\ClientMessage;
 use App\Models\Operation;
-use App\Models\Client;
+//use App\Models\Client;
 use Filament\Actions\BulkAction;
 use Filament\Actions\BulkActionGroup;
-use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Actions\Action;
-use Filament\Actions\ViewAction;
-use Filament\Actions\DeleteAction;
-use Filament\Tables\Enums\RecordActionsPosition;
 
-use Filament\Forms\Components\RichEditor;
-use Filament\Forms\Components\Select;
-use Filament\Forms\Components\TextInput;
-use Filament\Tables\Columns\Layout\Split;
 
 use Filament\Tables\Columns\Summarizers\Sum;
 use Filament\Tables\Columns\TextColumn;
-use Filament\Tables\Enums\FiltersLayout;
 use Filament\Tables\Table;
-use Illuminate\Foundation\Auth\User;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Date;
-use Illuminate\Support\Facades\Mail;
-use Illuminate\Support\Str;
-use Illuminate\Support\HtmlString;
-
-use function PHPUnit\Framework\assertNotTrue;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
-
-//use Illuminate\Pagination\CursorPaginator;
-use Filament\Tables\Filters\Filter;
-use Malzariey\FilamentDaterangepickerFilter\Fields\DateRangePicker;
 use Malzariey\FilamentDaterangepickerFilter\Filters\DateRangeFilter;
 use Filament\Tables\Filters\SelectFilter;
 
@@ -76,7 +55,7 @@ class OperationsTable
                     ->sortable(),
                 TextColumn::make('operation_period')
                     ->label('Период')
-                    ->state(fn ($record) => "{$record->period_month} {$record->period_year}")
+                    ->state(fn ($record) => "{$record->period_month->getLabel()} {$record->period_year}")
                     ->searchable(['period_month', 'period_year']),
 
                 TextColumn::make('operation_autos_count')
@@ -122,7 +101,8 @@ class OperationsTable
             ->filters([
                 //
                 DateRangeFilter::make('operation_ts')
-                    ->label('Дата операции'),  
+                    ->label('Дата операции')
+                    ->placeholder('Выберите диапазон дат'),
 
                 SelectFilter::make('provider_id')
                     ->label('Получатель платежа')
@@ -147,7 +127,7 @@ class OperationsTable
 
                         
                 }),
-            ],)             
+            ])             
             ->selectable()
             ->defaultSort('operation_ts','desc')
             ->recordActions([

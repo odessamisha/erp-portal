@@ -49,6 +49,7 @@ class ClientResource extends Resource
             RelationManagers\AutosRelationManager::class,
             RelationManagers\OperationsRelationManager::class,
             RelationManagers\ClientMessagesRelationManager::class,
+            RelationManagers\ClientEventsRelationManager::class,
         ];
     }
 

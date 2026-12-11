@@ -2,15 +2,12 @@
 
 namespace App\Filament\Resources\Clients\RelationManagers;
 
-use App\Models\ClientMessage;
 use Filament\Actions\CreateAction;
 use Filament\Resources\RelationManagers\RelationManager;
 use Illuminate\Database\Eloquent\Model;
 use Filament\Tables\Table;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Schemas\Schema;
-use Filament\Forms\Components\TextInput;
-use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\RichEditor;
 use Filament\Schemas\Components\Tabs\Tab;
 
@@ -31,7 +28,7 @@ class ClientMessagesRelationManager extends RelationManager
     public function form(Schema $schema): Schema
     {
         return $schema
-            ->schema([
+            ->components([
                 RichEditor::make('message')
                     ->label('Сообщение')
                     ->required()
