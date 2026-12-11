@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Clients\RelationManagers;
 
+use App\Models\Auto;
 use Filament\Actions\Action;
 use Filament\Actions\AssociateAction;
 use Filament\Actions\CreateAction;
@@ -55,12 +56,18 @@ class AutosRelationManager extends RelationManager
 
                 TextInput::make('imei')
                     ->required()
+                    ->unique(ignoreRecord: true)
+                    ->validationMessages([
+                      'unique' => 'Такой imei уже есть'
+                    ])
                     ->label('Имей'),
 
                 Select::make('tracker_supplier_id')
                     ->label('Модель трекера')
                     ->required()
                     ->relationship('tracker_supplier', 'name')
+                    ->preload()
+                    ->searchable()
                     ->createOptionForm([
                         TextInput::make('name')
                         ->label('Модель трекера')
@@ -73,11 +80,18 @@ class AutosRelationManager extends RelationManager
             
                     TextInput::make('sim_number')
                     ->label('Сим-карта (Номер)')
+                    ->unique(ignoreRecord: true)
+                    ->tel()
+                    ->regex('/^\+?[3,8]\d{9}\d+$/')
+                    ->validationMessages([
+                      'regex' => 'Номер должен начинаться на +38 или +88',
+                      'unique' => 'Такой номер уже есть'
+                    ])
                     ->required(),
 
                 TextInput::make('sim_serial_number')
-                    ->label('Сим-карта (Серийник)'),
-                    //->required(),    
+                    ->label('Сим-карта (Серийник)')
+                    ->required(),    
 
                 
                 Select::make('server_id')
@@ -89,7 +103,13 @@ class AutosRelationManager extends RelationManager
                     //->columnSpan(2)
                     ->default(1)
                     ->label('Тариф рабочий')
-                    ->relationship('tarif', 'name')
+                     ->relationship(
+                        name:'tarif',
+                        titleAttribute: 'name',
+                        modifyQueryUsing: fn(Builder $query) => $query->where('tarif_type','base'),
+                        )
+                    ->preload()
+                    ->searchable()
                     ->createOptionForm([
                         TextInput::make('name')
                         ->label('Название тарифа')
@@ -107,7 +127,13 @@ class AutosRelationManager extends RelationManager
                     //->columnSpan(2)
                     ->default(1)
                     ->label('Тариф для заморозки')
-                    ->relationship('sleep_tarif', 'name')
+                     ->relationship(
+                        name:'tarif',
+                        titleAttribute: 'name',
+                        modifyQueryUsing: fn(Builder $query) => $query->where('tarif_type','sleep'),
+                        )
+                    ->preload()
+                    ->searchable()
                     ->default(3)
                     ->required(),
      

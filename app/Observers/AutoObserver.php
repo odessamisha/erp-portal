@@ -86,7 +86,10 @@ class AutoObserver
         
        //удаление объекта
         if ($newStatus == 'deleted' and $payroll_type == 'prepay' and !$auto->wasChanged('client_id')){
-            $auto->update(['client_id' => NULL]);
+            $auto->update([
+                'client_id' => NULL,
+                'sim_number' => NULL
+            ]);
         }
     }
     protected function checkCurrentOperation (Client $client): bool {

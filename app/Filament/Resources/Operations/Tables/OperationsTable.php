@@ -49,7 +49,7 @@ class OperationsTable
                     ->searchable(),
                     
                     
-                TextColumn::make('operation_flow')
+                TextColumn::make('operation_type.description')
                     ->label('Операция')
                     ->badge()
                     ->sortable(),

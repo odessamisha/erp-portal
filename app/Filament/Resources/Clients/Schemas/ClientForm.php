@@ -201,7 +201,10 @@ class ClientForm
                                     TextInput::make('contact_phone')
                                         ->label('Контактный номер телефона:')
                                         ->tel()
-                                        ->telRegex('/^[+]*[(]{0,1}[0-9]{1,4}[)]{0,1}[-\s\.\/0-9]*$/')
+                                        ->regex('/^\+380\d{9}$/')
+                                        ->validationMessages([
+                                        'regex' => 'Номер должен начинаться на +380',
+                                        ])
                                         ->default('+380')
                                         ->trim()
                                 ]),
@@ -212,10 +215,13 @@ class ClientForm
                                         ->label('Имя бухгалтера:'),
                                     TextInput::make('buhgalter_phone')
                                         ->label('Номер телефона бухгалтера:')
-                                         ->telRegex('/^[+]*[(]{0,1}[0-9]{1,4}[)]{0,1}[-\s\.\/0-9]*$/')
+                                        ->tel()
+                                        ->regex('/^\+380\d{9}$/')
+                                        ->validationMessages([
+                                        'regex' => 'Номер должен начинаться на +380',
+                                        ])
                                         ->default('+380')
-                                        ->trim()
-                                        ->tel(),
+                                        ->trim(),
                                     TextInput::make('buhgalter_email')
                                         ->label('Email бухгалтера:')
                                         ->placeholder('user1@example.com, user2@example.com'),

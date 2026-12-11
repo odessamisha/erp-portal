@@ -76,7 +76,9 @@ class ListAutos extends ListRecords
                         ->options( function(){
                                 $client_list = Client::query()->pluck('name', 'id');            
                                 return $client_list;
-                            })    
+                            })
+                        ->preload()
+                        ->searchable()        
                         ->required()
                 ])
                 ->action(function (array $data){

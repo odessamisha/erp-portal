@@ -34,38 +34,48 @@ class ListOperations extends ListRecords
         $counts = Operation::query()
             ->selectRaw('COUNT(CASE WHEN active = '.'1'.' THEN 1 END) AS is_active')
             ->selectRaw('COUNT(CASE WHEN active = '.'0'.' THEN 1 END) AS is_deleted')
-            ->selectRaw('COUNT(CASE WHEN client_id IS NOT NULL AND operation_flow = '.'"payroll"'.' AND active = '.'1'.' THEN 1 END) AS payroll')
-            ->selectRaw('COUNT(CASE WHEN client_id IS NOT NULL AND operation_flow = '.'"incoming"'.' AND active = '.'1'.' THEN 1 END) AS incoming')
+            ->selectRaw('COUNT(CASE WHEN client_id IS NOT NULL AND operation_type_id = 1 AND active = '.'1'.' THEN 1 END) AS payroll')
+            ->selectRaw('COUNT(CASE WHEN client_id IS NOT NULL AND operation_flow = '.'"payroll"'.' AND operation_type_id <> 1 AND active = '.'1'.' THEN 1 END) AS sale')
+            ->selectRaw('COUNT(CASE WHEN operation_flow = '.'"incoming"'.' AND operation_type_id = 2 AND active = '.'1'.' THEN 1 END) AS incoming_bank')
+            ->selectRaw('COUNT(CASE WHEN client_id IS NOT NULL AND operation_flow = '.'"incoming"'.' AND operation_type_id <> 2 AND active = '.'1'.' THEN 1 END) AS incoming_other')
             ->selectRaw('COUNT(CASE WHEN client_id IS NULL AND operation_flow = '.'"incoming"'.'AND status = '.'"pending"'.' AND active = '.'1'.' THEN 1 END) AS pending')
             ->selectRaw('COUNT(CASE WHEN client_id IS NOT NULL THEN 1 END) AS with_client')
             ->first();  
 
         return [
-            'all' => Tab::make()->label('Активные операции')
+            'all' => Tab::make()->label('Продажи/Услуги')
                 ->modifyQueryUsing(function (Builder $query) {
-                    return $query->where('active',true);
+                    return $query->where('operation_flow','payroll')->where('operation_type_id','<>',1)->where('active',true);
                 })
-                ->icon('heroicon-m-lifebuoy')
-                ->badge($counts->is_active)
+                ->icon('heroicon-m-bug-ant')
+                ->badge($counts->sale)
                 ->badgeColor('info'),
             
-            'payroll' => Tab::make()->label('Начисления')
+            'payroll' => Tab::make()->label('Начисл. абонплаты')
                 ->modifyQueryUsing(function (Builder $query) {
-                    return $query->where('operation_flow','payroll')->where('active',true);
+                    return $query->where('operation_type_id',1)->where('active',true);
                 })
                 ->icon('heroicon-m-circle-stack')
                 ->badge($counts->payroll)
                 ->badgeColor('info'),
             
-                'incoming_bank' => Tab::make()->label('Поступления на счет')
+                'incoming_bank' => Tab::make()->label('Банк')
                 ->modifyQueryUsing(function (Builder $query) {
-                    return $query->where('operation_flow','incoming')->where('active',true);
+                    return $query->where('operation_flow','incoming')->where('operation_type_id',2)->where('active',true);
+                })
+                ->icon('heroicon-m-building-library')
+                ->badge($counts->incoming_bank)
+                ->badgeColor('info'),
+
+                'incoming_other' => Tab::make()->label('Др. поступления')
+                ->modifyQueryUsing(function (Builder $query) {
+                    return $query->where('operation_flow','incoming')->where('operation_type_id','<>',2)->where('active',true);
                 })
                 ->icon('heroicon-m-banknotes')
-                ->badge($counts->incoming)
+                ->badge($counts->incoming_other)
                 ->badgeColor('info'),
-                
-            'dont_approved' => Tab::make()->label('Неопознанные платежи')
+
+                'dont_approved' => Tab::make()->label('Неопознанные платежи')
                 ->modifyQueryUsing(function (Builder $query) {
                     return $query->where('status','pending')->where('operation_flow','incoming')->where('active',true);
                 })
