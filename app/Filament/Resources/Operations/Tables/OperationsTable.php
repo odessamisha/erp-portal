@@ -20,7 +20,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 use Malzariey\FilamentDaterangepickerFilter\Filters\DateRangeFilter;
 use Filament\Tables\Filters\SelectFilter;
-
+use Illuminate\Support\HtmlString;
 
 class OperationsTable
 {
@@ -80,16 +80,18 @@ class OperationsTable
 
                 TextColumn::make('note')
                     ->label('Содержание')
-                    //->html()
-                    ->limit(50)
-                    ->searchable()
-                    ->tooltip(function (TextColumn $column): ?string {
+                    ->wrap()
+                    ->limit(10)
+                    ->lineClamp(3)
+                    ->formatStateUsing(fn (string $state): HtmlString => new HtmlString($state))
+                    ->tooltip(function (TextColumn $column): ?HtmlString {
                         $state = $column->getState();
                         if (strlen($state) <= $column->getCharacterLimit()) {
                             return null;
                         }
-                        return $state; // показує повний текст у тултіпі, якщо він обрізаний
-                    })    ,
+                        return new HtmlString($state); // показує повний текст у тултіпі, якщо він обрізаний
+                    })    
+                    ->searchable(),
 
                     
                 TextColumn::make('operation_ts')

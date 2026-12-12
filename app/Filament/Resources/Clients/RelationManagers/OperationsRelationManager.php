@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Clients\RelationManagers;
 
+use App\Enums\MonthName;
 use Filament\Actions\AssociateAction;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\CreateAction;
@@ -24,6 +25,7 @@ use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Model;
 use Filament\Schemas\Components\Tabs\Tab;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\HtmlString;
 use App\Models\OperationAuto;
 
 class OperationsRelationManager extends RelationManager
@@ -69,20 +71,7 @@ class OperationsRelationManager extends RelationManager
                     
                 Select::make('period_month')
                     ->label('Месяц операции')
-                    ->options([
-                        'Jan' => 'Январь',
-                        'Feb' => 'Февраль',
-                        'Mar' => 'Март',
-                        'Apr' => 'Апрель',
-                        'May' => 'Май',
-                        'Jun' => 'Июнь',
-                        'Jul' => 'Июль',
-                        'Aug' => 'Август',
-                        'Dep' => 'Сентябрь',
-                        'Oct' => 'Октябрь',
-                        'Nov' => 'Ноябрь',
-                        'Dec' => 'Декабрь',
-                    ])
+                    ->options(MonthName::class)
                     ->required(),
                 
                     Textarea::make('note')
@@ -104,19 +93,16 @@ class OperationsRelationManager extends RelationManager
                     ->label('Тип операции')
                     ->searchable()
                     ->badge(),
-                TextColumn::make('period_year')
-                    ->label('Год')
-                    ->searchable()
-                    ->sortable(),
                 
-                    TextColumn::make('period_month')
-                    ->label('Месяц')
-                    ->searchable()
-                    ->sortable(),
+                    TextColumn::make('operation_period')
+                    ->label('Период')
+                    ->state(fn ($record) => "{$record->period_month->getLabel()} {$record->period_year}")
+                    ->searchable(['period_month', 'period_year']),
                 
-                    TextColumn::make('operation_autos_count')
+                TextColumn::make('operation_autos_count')
                     ->numeric()
                     ->label('Кол-во машин')
+                    ->badge()
                     ->counts(['operation_autos' => fn (Builder $query) => $query,])
                     ->action(
                         Action::make('view_details')
@@ -128,24 +114,27 @@ class OperationsRelationManager extends RelationManager
 
                     ),
                 
-                    TextColumn::make('total')
+                TextColumn::make('total')
                     ->label('Сумма операции')
                     ->money('uah')
                     ->searchable()
                     ->sortable(),
 
-                    TextColumn::make('note')
+                TextColumn::make('note')
                     ->label('Содержание')
-                    //->html()
-                    ->limit(50)
-                    ->searchable()
-                    ->tooltip(function (TextColumn $column): ?string {
+                    ->wrap()
+                    ->limit(10)
+                    ->lineClamp(3)
+                    ->formatStateUsing(fn (string $state): ?HtmlString => new HtmlString($state))
+                    ->tooltip(function (TextColumn $column): ?HtmlString {
                         $state = $column->getState();
                         if (strlen($state) <= $column->getCharacterLimit()) {
                             return null;
                         }
-                        return $state; // показує повний текст у тултіпі, якщо він обрізаний
-                    })    ,
+                        return new HtmlString($state); // показує повний текст у тултіпі, якщо він обрізаний
+                    })    
+                    ->searchable(),
+
                     
                     TextColumn::make('operation_ts')
                     ->label('Дата операции')

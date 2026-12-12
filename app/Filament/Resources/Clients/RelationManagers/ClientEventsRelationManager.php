@@ -17,6 +17,7 @@ use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Components\Tabs\Tab;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\HtmlString;
 
 class ClientEventsRelationManager extends RelationManager
 {
@@ -43,28 +44,66 @@ class ClientEventsRelationManager extends RelationManager
                     ->sortable(),
                 TextColumn::make('status')
                     ->label('Статус')
+                    ->formatStateUsing(fn($state): string => match($state){
+                        'in_progress' => 'В процессе',
+                        'completed' => 'Завершено',
+                    })
                     
+                    ->color(fn($state): string => match($state){
+                        'in_progress' => 'info',
+                        'completed' => 'success',
+                    })
+
+                    ->icon(fn($state): string => match($state){
+                        'in_progress' => 'heroicon-s-arrow-path-rounded-square',
+                        'completed' => 'heroicon-s-hand-thumb-up',
+                    })
+
+                    ->iconColor(fn($state): string => match($state){
+                        'in_progress' => 'info',
+                        'completed' => 'success',
+                    })
+
                     ->sortable(),
                 TextColumn::make('reminder_date')
                     ->label('Дата напоминания')
-                    ->date()
+                    ->date('d-m-Y')
                     ->sortable(),
+
+                TextColumn::make('created_at')
+                    ->label('Дата создания')
+                    ->date('d-m-Y H:i:s')
+                    ->sortable(),
+                
                 TextColumn::make('closed_at')
                     ->label('Дата закрытия')
-                    ->dateTime('d-m-Y')
+                    ->date('d-m-Y H:i:s')
                     ->sortable(),
+
                 TextColumn::make('event_description')
                     ->label('Описание события')
                     ->limit(50)
-                    ->wrap()
+                    ->tooltip(function (TextColumn $column): ?HtmlString {
+                        $state = $column->getState();
+
+                        if (strlen($state) <= $column->getCharacterLimit()) {
+                            return null;
+                        }
+                        // Only render the tooltip if the column contents exceeds the length limit.
+                        return new HtmlString($state);
+                    })
+                    //->wrap()
+                    ->html()
                     ->sortable(),
             ])
+            ->defaultSort('created_at','desc')
             ->recordActions([
 
                 EditAction::make(),
             ])
             ->headerActions([
                 CreateAction::make()
+                    ->label('Добавить новое событие')
                     ->modalHeading('Добавить новое событие клиента')   
             ]);
     }
@@ -89,6 +128,7 @@ class ClientEventsRelationManager extends RelationManager
                     ])
                     ->live()
                     ->disabled(fn (Get $get) => $get('status') === 'completed')
+                    ->saved()
                     ->afterStateUpdated(function (Get $get, Set $set, ?string $state) {
                             if ($state == 'completed') {
                                 $set('closed_at',now());
@@ -109,11 +149,14 @@ class ClientEventsRelationManager extends RelationManager
                 
                 DateTimePicker::make('closed_at')
                     ->label('Дата закрытия')
-                    ->disabled(),
+                    ->disabled()
+                    ->saved()
+                    ,
                 
                 RichEditor::make('event_description')
                     ->label('Описание события')
                     ->disabled(fn (Get $get) => $get('status') === 'completed')
+                    ->saved()
                     ->required()
                     ->columnSpanFull(),    
             ]);

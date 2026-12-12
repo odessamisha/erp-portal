@@ -2,7 +2,9 @@
 
 namespace App\Observers;
 
+use App\Enums\EventType;
 use App\Models\Client;
+use App\Models\ClientEvent;
 use App\Models\Server;
 use Xint0\WialonPhp\Wialon;
 use Xint0\WialonPhp\WialonException;
@@ -31,6 +33,13 @@ class ClientObserver
             
             $full_message = 'Ваш аккаунт був заблокован. Заборгованність по абонплаті - '.abs($client->balance).'грн.';
             $this->sendMessage($client,$full_message); 
+            $event = new ClientEvent();
+            $event->client_id = $client->id;
+            $event->event_type = EventType::BILLING;
+            $event->status = 'completed';
+            $event->closed_at = now();
+            $event->event_description = 'Учетная запись заблокирована';
+            $event->save();
         }
 
         //Разблокировка пользователя
@@ -38,10 +47,17 @@ class ClientObserver
             $this->blockUser($client, false);
             $full_message = 'Ваш аккаунт розблокован';
             $this->sendMessage($client,$full_message); 
+            $event = new ClientEvent();
+            $event->client_id = $client->id;
+            $event->event_type = EventType::BILLING;
+            $event->status = 'completed';
+            $event->closed_at = now();
+            $event->event_description = 'Учетная запись разблокирована';
+            $event->save();
         }
 
         //погашение задолженности
-        if ($client->wasChanged('balance') && $client->getOriginal('is_locked') == 1 && $client->balance > 0 && !$client->wasChanged('is_locked')){
+        if ($client->wasChanged('balance') && $client->getOriginal('is_locked') == 1 && $client->balance >= 0 && !$client->wasChanged('is_locked')){
             $client->update(['is_locked' => 0]);
         }
     }

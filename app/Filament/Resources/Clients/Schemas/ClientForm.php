@@ -101,7 +101,8 @@ class ClientForm
                                         ->default(0)
                                         ->prefix('UAH')
                                         //->inlineLabel()
-                                        ->readOnly(fn (string $operation): bool => $operation === 'edit')
+                                        ->disabled(fn (string $operation): bool => $operation === 'edit')
+                                        ->saved()
                                         ,
                                         
                                     ToggleButtons::make('is_locked')
@@ -134,7 +135,8 @@ class ClientForm
                                     DatePicker::make('block_date')
                                         ->label('Дата блокировки')
                                         ->format('d-m-Y')    
-                                        ->readOnly()
+                                        ->disabled()
+                                        ->saved()
                                     ,    
                                     ToggleButtons::make('is_active')
                                         ->label('Статус активности')

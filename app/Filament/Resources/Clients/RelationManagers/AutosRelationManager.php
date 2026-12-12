@@ -91,6 +91,11 @@ class AutosRelationManager extends RelationManager
 
                 TextInput::make('sim_serial_number')
                     ->label('Сим-карта (Серийник)')
+                    ->regex('/^\d{11}\d+$/')
+                    ->validationMessages([
+                      'regex' => 'Серийный номер должен содержать только цифры (мин. - 12 цифр)',
+                      'unique' => 'Такой номер уже есть'
+                    ])
                     ->required(),    
 
                 

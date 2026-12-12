@@ -35,6 +35,7 @@ class ClientsTable
         return $table
             ->persistFiltersInSession()
             ->persistSortInSession()
+            ->persistSearchInSession()
             ->columns([
                 IconColumn::make('is_active')
                     ->label('#')
