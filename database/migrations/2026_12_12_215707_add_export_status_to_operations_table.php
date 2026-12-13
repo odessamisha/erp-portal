@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::table('operations', function (Blueprint $table) {
             //
-            $table->string('export_status')->after('status')->nullable();
+            $table->string('bas_status')->after('status')->nullable();
         });
     }
 
@@ -24,7 +24,7 @@ return new class extends Migration
     {
         Schema::table('operations', function (Blueprint $table) {
             //
-            $table->dropColumn('export_status');
+            $table->dropColumn('bas_status');
         });
     }
 };
