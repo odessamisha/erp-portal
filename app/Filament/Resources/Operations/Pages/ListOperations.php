@@ -3,6 +3,13 @@
 namespace App\Filament\Resources\Operations\Pages;
 
 use App\Filament\Resources\Operations\OperationResource;
+
+use App\Models\Client;
+use App\Models\Operation;
+use App\Models\OperationAuto;
+use App\Models\OperationItem;
+use App\Models\Provider;
+
 use Filament\Actions\Action;
 use Filament\Actions\CreateAction;
 
@@ -14,10 +21,7 @@ use Filament\Schemas\Components\Section;
 use Filament\Forms\Components\DatePicker;
 use Carbon\Carbon;
 
-use App\Models\Client;
-use App\Models\Operation;
-use App\Models\OperationAuto;
-use App\Models\Provider;
+
 use Illuminate\Foundation\Auth\User;
 use Illuminate\Support\Facades\Auth;
 use Sashalenz\Privat24BusinessApi\Privat24BusinessApi;
@@ -212,7 +216,9 @@ class ListOperations extends ListRecords
                                         switch ($auto->status) {
                                             case 'active': 
                                                 $cur_price = $auto->tarif->price;
-                                                $cur_price_description = $auto->tarif->name;  
+                                                $cur_price_description = $auto->tarif->name;
+                                                $cur_price_sku = $auto->tarif->sku;
+                                                $cur_price_bas_name = $auto->tarif->bas_name;  
                                                 break;
                                             case 'sleep': 
                                                 /* проверка дату заморозки.
@@ -223,15 +229,21 @@ class ListOperations extends ListRecords
                                                 //, то начисляем по полной
                                                 if ($cur_payroll_type == 'postpay' && $sleep_month == $data['period_month'] && $sleep_year == $data['period_year']) {
                                                     $cur_price = $auto->tarif->price;
-                                                    $cur_price_description = $auto->tarif->name;    
+                                                    $cur_price_description = $auto->tarif->name; 
+                                                    $cur_price_sku = $auto->tarif->sku;
+                                                    $cur_price_bas_name = $auto->tarif->bas_name;   
                                                 } else {
                                                     $cur_price = $auto->sleep_tarif->price;
                                                     $cur_price_description = $auto->sleep_tarif->name;
+                                                    $cur_price_sku = $auto->sleep_tarif->sku;
+                                                    $cur_price_bas_name = $auto->sleep_tarif->bas_name;
                                                 }
                                                 break;    
                                             case 'deleted':
                                                 $cur_price = $auto->tarif->price;
                                                 $cur_price_description = $auto->tarif->name;
+                                                $cur_price_sku = $auto->tarif->sku;
+                                                $cur_price_bas_name = $auto->tarif->bas_name;
                                                 break;    
                                         }
 
@@ -242,6 +254,8 @@ class ListOperations extends ListRecords
                                             'auto_id' => $auto->id,
                                             'auto_name' => $auto->name,
                                             'price' => $cur_price_description,
+                                            'sku' => $cur_price_sku,
+                                            'bas_name' => $cur_price_bas_name
                                         );
                                         //добавляем инфо о авто в операцию
                                         OperationAuto::create($obj);
@@ -266,7 +280,7 @@ class ListOperations extends ListRecords
                                     $cur_operation->total = -1*$total;
                                     
                                     $payroll_types = DB::table('operation_autos')
-                                            ->select(DB::raw('count(*) as price_count, price'))
+                                            ->select(DB::raw('count(*) as price_count, sku, bas_name, price'))
                                             ->where('operation_id',$cur_operation->id)
                                             ->groupBy('price')
                                             ->get();
@@ -275,6 +289,15 @@ class ListOperations extends ListRecords
                                         $price = $item->price;
                                         $price_count = $item->price_count;
                                         $note = $note . "Тариф {$price}грн. -- {$price_count}шт.\n";
+                                        
+                                        $operation_item = array(
+                                            'operation_id' => $cur_operation->id,
+                                            'sku' => $auto->id,
+                                            'auto_name' => $auto->name,
+                                            'price' => $cur_price_description,
+                                        );
+                                        //добавляем инфо о
+                                        OperationItem::create($operation_item);
                                     }    
                                     $cur_operation->note = $note;
                                     $cur_operation->save();
