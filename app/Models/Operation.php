@@ -35,4 +35,9 @@ class Operation extends Model
         return $this->hasMany(OperationAuto::class);
     }
 
+    public function operation_items(): HasMany
+    {
+        return $this->hasMany(OperationItem::class);
+    }
+
 }

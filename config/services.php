@@ -35,4 +35,8 @@ return [
         ],
     ],
 
+    'onec' => [
+        'token' => env('ONEC_API_TOKEN'),
+    ]
+
 ];
