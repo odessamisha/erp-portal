@@ -23,15 +23,15 @@ class AutoObserver
         //
         $cur_day = date('d');
         //dd($cur_day);
-
-        $event = new ClientEvent();
-            $event->client_id = $auto->client->id;
-            $event->event_type = EventType::BILLING;
-            $event->status = 'completed';
-            $event->closed_at = now();
-            $event->event_description = "Создано новое авто - {$auto->name}";
-            $event->save();
-
+        if ($auto->client->id <> NULL) {
+            $event = new ClientEvent();
+                $event->client_id = $auto->client->id;
+                $event->event_type = EventType::BILLING;
+                $event->status = 'completed';
+                $event->closed_at = now();
+                $event->event_description = "Создано новое авто - {$auto->name}";
+                $event->save();
+        }
     }
 
     /**
