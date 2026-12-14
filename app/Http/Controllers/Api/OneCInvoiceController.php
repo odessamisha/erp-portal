@@ -7,6 +7,7 @@ use App\Models\Operation;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Database\Eloquent\Builder;
 
 class OneCInvoiceController extends Controller
 {
@@ -51,17 +52,21 @@ class OneCInvoiceController extends Controller
         $query = Operation::with(['client','operation_items','provider'])
             ->where('bas_status','ready_for_1c');
 
-        //if (!empty($validated['iban'])) {
-        //    $query->where('provider.iban', $validated['iban']); // Замените на имя вашего столбца с IBAN
-        //}
+        if (!empty($validated['iban'])) {
+            $query->whereHas('provider',function (Builder $query) use ($validated) {
+                $query->where('iban', $validated['iban']);
+            });
+        }    
         
         $operations = $query->orderBy('id')->get();
+        
         
         $data = $operations->map(function (Operation $operation) {
             return [
                 'crm_id'  => (string) $operation->id,
                 'date'    => $operation->created_at->format('Y-m-d\TH:i:s'),
                 'comment' => $operation->operation_code ?? '',
+                'invoice_num' => $operation->bas_invoice_number ??'',
                 'client'  => [
                     'name'      => $operation->client->name,
                     'edrpou'    => $operation->client->bank_account ?? '',

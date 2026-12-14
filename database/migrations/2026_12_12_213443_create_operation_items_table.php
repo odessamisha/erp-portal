@@ -21,7 +21,6 @@ return new class extends Migration
             $table->smallInteger('qty')->default(1);
             $table->unsignedMediumInteger('price')->isNotEmpty();
             $table->unsignedSmallInteger('vat_rate')->default(20);
-            $table->unique(array('sku','operation_id'));
             $table->timestamps();
         });
     }

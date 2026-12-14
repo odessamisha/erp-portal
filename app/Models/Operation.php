@@ -11,7 +11,8 @@ class Operation extends Model
 {
     protected $fillable = ['client_id','user_id','operation_flow','operation_type_id','operation_ts','operation_code',
                             'operation_ref','period_year','period_month','note','attachment','total','transaction_total', 
-                            'linked_operation_id','provider_id','status','active'];
+                            'linked_operation_id','provider_id','status','bas_status','bas_invoice_number',
+                            'synced_with_1c_at','active'];
     protected $casts = [
         'active' => 'boolean',
         'period_month' =>MonthName::class

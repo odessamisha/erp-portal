@@ -197,12 +197,14 @@ class OperationsTable
                     ->label('Тест сервиса')
                     ->action(function () {
 
-                    $query = Operation::with(['client','operation_items','provider'])
+                    $query = Operation::with(['client','operation_items'])
                        ->where('bas_status','ready_for_1c');
-                    
-//                    $query->where('provider.iban', 'UA383052990000026003044922252'); // Замените на имя вашего столбца с IBAN
-                    
-                    $operations = $query->orderBy('id')->get();
+                
+                    $query->whereHas('provider',function (Builder $query) {
+                        $query->where('iban', 'UA383052990000026003044922252');
+                    });
+
+                    $operations = $query->get();
                     dd($operations);
 
                     $data = $operations->map(function (Operation $operation) {

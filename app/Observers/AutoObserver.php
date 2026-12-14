@@ -41,7 +41,7 @@ class AutoObserver
     {
         
         //замена imei
-        if($auto->wasChanged('imei')){
+        if($auto->wasChanged('imei' and $auto->client->id <> NULL)){
             $event = new ClientEvent();
             $event->client_id = $auto->client->id;
             $event->event_type = EventType::TECHNICAL;

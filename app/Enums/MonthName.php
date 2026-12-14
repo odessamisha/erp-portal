@@ -57,4 +57,6 @@ enum MonthName:string implements HasLabel
             self::DEC => 'Грудень',
         };
     }
+
+    
 }

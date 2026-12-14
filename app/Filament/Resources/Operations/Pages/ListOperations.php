@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Operations\Pages;
 
+use App\Enums\MonthName;
 use App\Filament\Resources\Operations\OperationResource;
 
 use App\Models\Client;
@@ -133,20 +134,7 @@ class ListOperations extends ListRecords
 
                                     Select::make('period_month')
                                         ->label('Выберите месяц начисления')
-                                        ->options([
-                                            'Jan' => 'Январь',
-                                            'Feb' => 'Февраль',
-                                            'Mar' => 'Март',
-                                            'Apr' => 'Апрель',
-                                            'May' => 'Май',
-                                            'Jun' => 'Июнь',
-                                            'Jul' => 'Июль',
-                                            'Aug' => 'Август',
-                                            'Sep' => 'Сентябрь',
-                                            'Oct' => 'Октябрь',
-                                            'Nov' => 'Ноябрь',
-                                            'Dec' => 'Декабрь',
-                                        ])
+                                        ->options(MonthName::class)
                                         ->default(date('M'))
                                         ->required(),
                                     Select::make('period_year')
@@ -166,12 +154,18 @@ class ListOperations extends ListRecords
                     ->action(function (array $data) {
                         $cur_payroll_type = $data['payroll_type'];
                         $client_type = $data['client_type'];
-
+                        
+                        $opr_month = $data['period_month'];
+                        $opr_year = $data['period_year'];
+                        //исключаем клиентов созданных после месяца начисления
+                        $limit_date = date('Y-m-t',strtotime("$opr_year $opr_month->value"));
+                        
                         //отбираем всех активных клиентов
                         $clients = Client::query()
                             ->where('is_active', true)
                             ->where('payroll_type',$cur_payroll_type)
                             ->where('client_type', $client_type)
+                            ->where('created_at','<=', $limit_date)
                             ->get();
                     
                         foreach ($clients as $client) {
@@ -205,8 +199,14 @@ class ListOperations extends ListRecords
                                     'operation_ts' => now(),
                                     'period_month' => $data['period_month'],
                                     'period_year' => $data['period_year'],
-                                    'status' => 'approved'
+                                    'status' => 'approved',
+                                    'provider_id' => $client->provider_id,
+                                    'bas_status' => '',
                                     );
+                                    //если это юр.лицо добавляем флаг выгрузки в 1С
+                                    if($client_type == 'business'){
+                                        $record['bas_status'] = 'ready_for_1c';
+                                    }    
                                     //создаем операцию
                                     $cur_operation = Operation::create($record);
 
@@ -295,7 +295,7 @@ class ListOperations extends ListRecords
                                         $operation_item = array(
                                             'operation_id' => $cur_operation->id,
                                             'sku' => $item->sku,
-                                            'name' => $item->bas_name,
+                                            'name' => $item->bas_name." за {$opr_month->getUkrLabel()} {$opr_year}р.",
                                             'is_service' => true,
                                             'qty' => $price_count,
                                             'price' => $price,
