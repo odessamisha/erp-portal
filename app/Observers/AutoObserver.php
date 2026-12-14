@@ -53,7 +53,7 @@ class AutoObserver
         }
 
         //замена сим-карты
-        if(($auto->wasChanged('sim_serial_number') or $auto->wasChanged('sim_number')) and !$auto->wasChanged('status')){
+        if(($auto->wasChanged('sim_serial_number') or $auto->wasChanged('sim_number')) and !$auto->wasChanged('status') and $auto->client_id <> NULL){
             $event = new ClientEvent();
             $event->client_id = $auto->client->id;
             $event->event_type = EventType::TECHNICAL;
