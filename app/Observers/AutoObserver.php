@@ -23,7 +23,7 @@ class AutoObserver
         //
         $cur_day = date('d');
         //dd($cur_day);
-        if ($auto->client->id <> NULL) {
+        if ($auto->client_id <> NULL) {
             $event = new ClientEvent();
                 $event->client_id = $auto->client->id;
                 $event->event_type = EventType::BILLING;
@@ -41,7 +41,7 @@ class AutoObserver
     {
         
         //замена imei
-        if($auto->wasChanged('imei' and $auto->client->id <> NULL)){
+        if($auto->wasChanged('imei' and $auto->client_id <> NULL)){
             $event = new ClientEvent();
             $event->client_id = $auto->client->id;
             $event->event_type = EventType::TECHNICAL;
