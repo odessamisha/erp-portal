@@ -196,30 +196,37 @@ class OperationsTable
                 Action::make('TestAction')
                     ->label('Тест сервиса')
                     ->action(function () {
-                        $payroll_operations = Operation::query()
-                            ->where('operation_type_id',1)
-                            ->whereNull('note')
-                            ->get();
-                        foreach($payroll_operations as $payroll)
-                            {
-                                if($payroll->client->client_type == 'business')
-                                    {
-                                       $payroll_id = $payroll->id;
-                                        $payroll_types = DB::table('operation_autos')
-                                            ->select(DB::raw('count(*) as price_count, price'))
-                                            ->where('operation_id',$payroll_id)
-                                            ->groupBy('price')
-                                            ->get();
-                                        $note ='';    
-                                        foreach($payroll_types as $item){
-                                            $price = $item->price;
-                                            $price_count = $item->price_count;
-                                            $note = $note . "Тариф {$price}грн. -- {$price_count}шт.\n";
-                                        }    
-                                        $payroll->note = $note;
-                                        $payroll->save();
-                                    }  
-                            }    
+
+                    $query = Operation::with(['client','operation_items','provider'])
+                       ->where('bas_status','ready_for_1c');
+                    
+//                    $query->where('provider.iban', 'UA383052990000026003044922252'); // Замените на имя вашего столбца с IBAN
+                    
+                    $operations = $query->orderBy('id')->get();
+                    dd($operations);
+
+                    $data = $operations->map(function (Operation $operation) {
+                        return [
+                            'crm_id'  => (string) $operation->id,
+                            'date'    => $operation->created_at->format('Y-m-d\TH:i:s'),
+                            'comment' => $operation->operation_code ?? '',
+                            'client'  => [
+                                'name'      => $operation->client->name,
+                                'edrpou'    => $operation->client->bank_account ?? '',
+                            ],
+                            'items' => $operation->operation_items->map(function ($item) {
+                                return [
+                                    'sku'              => $item->sku ?? '',
+                                    'name'             => $item->name,
+                                    'is_service'       => (bool) $item->is_service,
+                                    'qty'              => (float) $item->qty,
+                                    'price'            => (float) $item->price,
+                                    'vat_rate'         => (int) ($item->vat_rate ?? 20),
+                                ];
+                            })->values(),
+                        ];
+                    })->values();
+                    dd($data);    
                           
                     })    
             ]);

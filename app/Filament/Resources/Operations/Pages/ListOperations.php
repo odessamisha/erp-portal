@@ -217,8 +217,8 @@ class ListOperations extends ListRecords
                                             case 'active': 
                                                 $cur_price = $auto->tarif->price;
                                                 $cur_price_description = $auto->tarif->name;
-                                                $cur_price_sku = $auto->tarif->sku;
-                                                $cur_price_bas_name = $auto->tarif->bas_name;  
+                                                $cur_price_sku = $auto->tarif->sku ?? 'service_ukraine';
+                                                $cur_price_bas_name = $auto->tarif->bas_name ?? '';  
                                                 break;
                                             case 'sleep': 
                                                 /* проверка дату заморозки.
@@ -230,20 +230,20 @@ class ListOperations extends ListRecords
                                                 if ($cur_payroll_type == 'postpay' && $sleep_month == $data['period_month'] && $sleep_year == $data['period_year']) {
                                                     $cur_price = $auto->tarif->price;
                                                     $cur_price_description = $auto->tarif->name; 
-                                                    $cur_price_sku = $auto->tarif->sku;
-                                                    $cur_price_bas_name = $auto->tarif->bas_name;   
+                                                    $cur_price_sku = $auto->tarif->sku ?? 'service_ukraine';
+                                                    $cur_price_bas_name = $auto->tarif->bas_name ?? '';   
                                                 } else {
                                                     $cur_price = $auto->sleep_tarif->price;
                                                     $cur_price_description = $auto->sleep_tarif->name;
-                                                    $cur_price_sku = $auto->sleep_tarif->sku;
-                                                    $cur_price_bas_name = $auto->sleep_tarif->bas_name;
+                                                    $cur_price_sku = $auto->sleep_tarif->sku ?? 'sleep';
+                                                    $cur_price_bas_name = $auto->sleep_tarif->bas_name ?? '';
                                                 }
                                                 break;    
                                             case 'deleted':
                                                 $cur_price = $auto->tarif->price;
                                                 $cur_price_description = $auto->tarif->name;
-                                                $cur_price_sku = $auto->tarif->sku;
-                                                $cur_price_bas_name = $auto->tarif->bas_name;
+                                                $cur_price_sku = $auto->tarif->sku ?? 'service_ukraine';
+                                                $cur_price_bas_name = $auto->tarif->bas_name ?? '';
                                                 break;    
                                         }
 
@@ -253,7 +253,8 @@ class ListOperations extends ListRecords
                                             'operation_id' => $cur_operation->id,
                                             'auto_id' => $auto->id,
                                             'auto_name' => $auto->name,
-                                            'price' => $cur_price_description,
+                                            'price' => $cur_price,
+                                            'price_desc' => $cur_price_description ?? 'none',
                                             'sku' => $cur_price_sku,
                                             'bas_name' => $cur_price_bas_name
                                         );
@@ -280,24 +281,29 @@ class ListOperations extends ListRecords
                                     $cur_operation->total = -1*$total;
                                     
                                     $payroll_types = DB::table('operation_autos')
-                                            ->select(DB::raw('count(*) as price_count, sku, bas_name, price'))
+                                            ->select(DB::raw('count(*) as price_count, sku, bas_name, price, price_desc'))
                                             ->where('operation_id',$cur_operation->id)
-                                            ->groupBy('price')
+                                            ->groupBy(['sku','bas_name','price','price_desc'])
                                             ->get();
                                     $note ='';    
                                     foreach($payroll_types as $item){
                                         $price = $item->price;
+                                        $price_desc = $item->price_desc;
                                         $price_count = $item->price_count;
-                                        $note = $note . "Тариф {$price}грн. -- {$price_count}шт.\n";
+                                        $note = $note . "Тариф {$price_desc}грн. -- {$price_count}шт.\n";
                                         
                                         $operation_item = array(
                                             'operation_id' => $cur_operation->id,
-                                            'sku' => $auto->id,
-                                            'auto_name' => $auto->name,
-                                            'price' => $cur_price_description,
+                                            'sku' => $item->sku,
+                                            'name' => $item->bas_name,
+                                            'is_service' => true,
+                                            'qty' => $price_count,
+                                            'price' => $price,
+                                            'vat_rate' => 20
                                         );
-                                        //добавляем инфо о
+                                        //добавляем данные для счета
                                         OperationItem::create($operation_item);
+                                        
                                     }    
                                     $cur_operation->note = $note;
                                     $cur_operation->save();
