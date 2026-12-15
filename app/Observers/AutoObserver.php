@@ -283,13 +283,16 @@ class AutoObserver
      */
     public function deleted(Auto $auto): void
     {
-        $event = new ClientEvent();
+        if($auto->client_id <> NULL){
+            $event = new ClientEvent();
             $event->client_id = $auto->client->id;
             $event->event_type = EventType::BILLING;
             $event->status = 'completed';
             $event->closed_at = now();
             $event->event_description = "Удалено авто {$auto->name} из БД";
             $event->save();
+        }
+        
     }
 
     /**
