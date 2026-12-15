@@ -55,7 +55,7 @@ class OperationsTable
                     ->sortable(),
                 TextColumn::make('operation_period')
                     ->label('Период')
-                    ->state(fn ($record) => "{$record->period_month->getLabel()} {$record->period_year}")
+                    ->state(fn ($record) => "{$record->period_month?->getLabel()} {$record->period_year}")
                     ->searchable(['period_month', 'period_year']),
 
                 TextColumn::make('operation_autos_count')

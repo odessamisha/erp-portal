@@ -385,7 +385,9 @@ class ListOperations extends ListRecords
                                     //проверяем тип операции
                                     if ($tx->TRANTYPE == 'C'){
                                         //проверяем есть ли такая операция в базе
-                                        $query = Operation::where('operation_code', $tx->NUM_DOC)->get();
+                                        $query = Operation::where('operation_ref', $tx->REF)
+                                            ->whereDate('operation_ts',$tx->DATE_TIME_DAT_OD_TIM_P)
+                                            ->get();
                                         if (count($query) == 0){
                                             $record = array(
                                                 'client_id' => null,
