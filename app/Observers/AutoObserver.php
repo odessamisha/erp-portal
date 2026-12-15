@@ -258,17 +258,18 @@ class AutoObserver
                 'auto_id' => $auto->id
             ]);
         $operationAuto->auto_name = $auto->name;    
-        $operationAuto->price = $auto->tarif->name;
+        $operationAuto->price = $auto->tarif->price;
+        $operationAuto->price_desc = $auto->tarif->name;
         $operationAuto->save();    
 
         $payroll_types = DB::table('operation_autos')
-                ->select(DB::raw('count(*) as price_count, price'))
+                ->select(DB::raw('count(*) as price_count, price_desc'))
                 ->where('operation_id',$opr_id)
-                ->groupBy('price')
+                ->groupBy('price_desc')
                 ->get();
         $note ='';    
         foreach($payroll_types as $item){
-            $price = $item->price;
+            $price = $item->price_desc;
             $price_count = $item->price_count;
             $note = $note . "Тариф {$price}грн. -- {$price_count}шт.\n";
         }    
