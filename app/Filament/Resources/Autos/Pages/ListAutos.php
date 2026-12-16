@@ -227,7 +227,7 @@ class ListAutos extends ListRecords
                                             }   
                                         
                                         //проверяем есть ли уже в базе такое авто
-                                        $query = Auto::where('imei', $object['uid'])
+                                        $query = Auto::where('wln_id', $object['id'])
                                             ->where('server_id', $server_id)
                                             ->get();  
                                         //если авто в базе нет, то мы его добавляем
@@ -251,7 +251,7 @@ class ListAutos extends ListRecords
                                         else {
                                             $cur_auto = $query[0];
                                             $cur_auto['name'] = $object['nm'];
-                                            $cur_auto['wln_id'] = $object['id'];
+                                            $cur_auto['imei'] = $object['uid'];
                                             $cur_auto['sim_number'] = $object['ph'];
                                             $cur_auto['last_position'] = $lastPosition;
                                             $cur_auto['last_sync'] = $lastSync;
@@ -309,7 +309,7 @@ class ListAutos extends ListRecords
                                             }   
                                         
                                         //проверяем есть ли уже в базе такое авто
-                                        $query = Auto::where('imei', $object['uid'])
+                                        $query = Auto::where('wln_id', $object['id'])
                                             ->where('server_id', $server_id)
                                             ->get();  
                                         //если авто в базе нет, то мы его добавляем
@@ -318,6 +318,7 @@ class ListAutos extends ListRecords
                                                 'user_id' => Auth::user()->id,
                                                 'name'  => $object['nm'],
                                                 'imei' => $object['uid'],
+                                                'wln_id' => $object['id'],
                                                 'sim_number' => $object['ph'],
                                                 'tracker_supplier_id' => 1,
                                                 'server_id' => $server_id,
@@ -332,6 +333,8 @@ class ListAutos extends ListRecords
                                         else {
                                             $cur_auto = $query[0];
                                             $cur_auto['name'] = $object['nm'];
+                                            $cur_auto['name'] = $object['nm'];
+                                            $cur_auto['imei'] = $object['uid'];
                                             $cur_auto['sim_number'] = $object['ph'];
                                             $cur_auto['last_position'] = $lastPosition;
                                             $cur_auto['last_sync'] = $lastSync;
