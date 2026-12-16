@@ -185,135 +185,63 @@ class ListAutos extends ListRecords
                     ->action(function (array $data){
                         if ($data['server_id'] == 'all'){
                             $servers = Server::all()->where('server_type','wialon');
-                            foreach ($servers as $server){
-                                // You can specify a custom host.
-                                $baseUri = $server->url;
-                                $server_id = $server->id;
-                                $token = $server->token;
-                                $wialon = new Wialon($baseUri);
-                                
-                                try {
-                                    $wialon->login($token);
-                                    // After logging in to service a session ID is returned.
-                                    $params = [
-                                        'spec' => [
-                                            'itemsType' => 'avl_unit',
-                                            'propName' => 'sys_name',
-                                            'propValueMask' => '*',
-                                            'sortType' => '',
-                                            'propType' => '',
-                                            'or_logic' => false,
-                                        ],
-                                        'force' => 1,
-                                        'flags' => 0x501,
-                                        'from' => 0,
-                                        'to' => 0,
-                                    ];
-                                    $svc = 'core/search_items';
-                                    $objects = $wialon->unitByName($svc,$params);
-                                    
-                                    
-                                    foreach ($objects['items'] as $object){
-                                        if ($object['pos'] == null)
-                                            {
-                                                //dd($object);
-                                                $lastSync = null;
-                                                $lastPosition = null;
-                                            } else {
-                                                $utcTime = $object['pos']['t'];
-                                                $lastSync = new DateTime("@$utcTime");
-                                                $lastSync->setTimezone(new DateTimeZone('Europe/Kyiv'));
-                                                $lastPosition = $object['pos']['y'].' '.$object['pos']['x'];
-                                            }   
-                                        
-                                        //проверяем есть ли уже в базе такое авто
-                                        $query = Auto::where('wln_id', $object['id'])
-                                            ->where('server_id', $server_id)
-                                            ->get();  
-                                        //если авто в базе нет, то мы его добавляем
-                                        if (count($query) == 0){
-                                            $record = array(
-                                                'user_id' => Auth::user()->id,
-                                                'name'  => $object['nm'],
-                                                'imei' => $object['uid'],
-                                                'wln_id' => $object['id'],
-                                                'sim_number' => $object['ph'],
-                                                'tracker_supplier_id' => 1,
-                                                'server_id' => $server_id,
-                                                'last_position' => $lastPosition,
-                                                'last_sync' => $lastSync,
-                                                'tarif_id' => 1,
-                                                'sleep_tarif_id' => 3,
-                                            );
-                                            $cur_auto = Auto::create($record);
-                                        } 
-                                        //если авто в базе есть, то мы его обновяем
-                                        else {
-                                            $cur_auto = $query[0];
-                                            $cur_auto['name'] = $object['nm'];
-                                            $cur_auto['imei'] = $object['uid'];
-                                            $cur_auto['sim_number'] = $object['ph'];
-                                            $cur_auto['last_position'] = $lastPosition;
-                                            $cur_auto['last_sync'] = $lastSync;
-                                            $cur_auto['server_id'] = $server_id;
-                                            $cur_auto['status'] = 'active';
-                                            $cur_auto->save();
-                                        }
+                        }
+                        else {
+                        $servers = Server::all()->where('server_type','wialon')->where('id', $data['server_id']);
+                        }    
 
-                                        
-                                    }
-                                    $wialon->logout();
-                                } catch (WialonException $exception) {
-                                    // WialonException is thrown when request fails or service returns error response.
-                                }
-                            }
-                        } else {
-                            $query = Server::get()->where('id', $data['server_id']);
-                            $server = $query->first();
+                        foreach ($servers as $server){
+                            // You can specify a custom host.
                             $baseUri = $server->url;
                             $server_id = $server->id;
                             $token = $server->token;
                             $wialon = new Wialon($baseUri);
+                            
                             try {
-                                    $wialon->login($token);
-                                    //dd($wialon);
-                                    // After logging in to service a session ID is returned.
-                                    $params = [
-                                        'spec' => [
-                                            'itemsType' => 'avl_unit',
-                                            'propName' => 'sys_name',
-                                            'propValueMask' => '*',
-                                            'sortType' => '',
-                                            'propType' => '',
-                                            'or_logic' => false,
-                                        ],
-                                        'force' => 1,
-                                        'flags' => 0x501,
-                                        'from' => 0,
-                                        'to' => 0,
-                                    ];
-                                    $svc = 'core/search_items';
-                                    $objects = $wialon->unitByName($svc,$params);
-
+                                $wialon->login($token);
+                                // After logging in to service a session ID is returned.
+                                $params = [
+                                    'spec' => [
+                                        'itemsType' => 'avl_unit',
+                                        'propName' => 'sys_name',
+                                        'propValueMask' => '*',
+                                        'sortType' => '',
+                                        'propType' => '',
+                                        'or_logic' => false,
+                                    ],
+                                    'force' => 1,
+                                    'flags' => 0x501,
+                                    'from' => 0,
+                                    'to' => 0,
+                                ];
+                                $svc = 'core/search_items';
+                                $objects = $wialon->unitByName($svc,$params);
                                     
-                                    foreach ($objects['items'] as $object){
-                                        if ($object['pos'] == null)
-                                            {
-                                                $lastSync = null;
-                                                $lastPosition = null;
-                                            } else {
-                                                $utcTime = $object['pos']['t'];
-                                                $lastSync = new DateTime("@$utcTime");
-                                                $lastSync->setTimezone(new DateTimeZone('Europe/Kyiv'));
-                                                $lastPosition = $object['pos']['y'].' '.$object['pos']['x'];
-                                            }   
-                                        
-                                        //проверяем есть ли уже в базе такое авто
-                                        $query = Auto::where('wln_id', $object['id'])
-                                            ->where('server_id', $server_id)
-                                            ->get();  
-                                        //если авто в базе нет, то мы его добавляем
-                                        if (count($query) == 0){
+                                foreach ($objects['items'] as $object)
+                                {
+                                    if ($object['pos'] == null)
+                                    {
+                                        $lastSync = null;
+                                        $lastPosition = null;
+                                    } else {
+                                        $utcTime = $object['pos']['t'];
+                                        $lastSync = new DateTime("@$utcTime");
+                                        $lastSync->setTimezone(new DateTimeZone('Europe/Kyiv'));
+                                        $lastPosition = $object['pos']['y'].' '.$object['pos']['x'];
+                                    }   
+                                    
+                                    //проверяем есть ли уже в базе такое авто
+                                    $query = Auto::where('wln_id', $object['id'])
+                                        ->where('server_id', $server_id)
+                                        ->get();  
+                                    //если авто в базе нет, то мы его добавляем
+                                    if (count($query) == 0){
+                                        //проверяем есть ли такой имей на хранении
+                                        $sleep = Auto::where('imei', $object['uid'])
+                                        ->where('status', 'sleep')
+                                        ->get();  
+                                        //создаем новое авто
+                                        if (count($sleep) == 0){
                                             $record = array(
                                                 'user_id' => Auth::user()->id,
                                                 'name'  => $object['nm'],
@@ -328,29 +256,39 @@ class ListAutos extends ListRecords
                                                 'sleep_tarif_id' => 3,
                                             );
                                             $cur_auto = Auto::create($record);
-                                        } 
-                                        //если авто в базе есть, то мы его обновяем
-                                        else {
+                                        } else {
+                                            //есть такое авто на хранении
                                             $cur_auto = $query[0];
                                             $cur_auto['name'] = $object['nm'];
-                                            $cur_auto['name'] = $object['nm'];
-                                            $cur_auto['imei'] = $object['uid'];
+                                            $cur_auto['wln_id'] = $object['id'];
                                             $cur_auto['sim_number'] = $object['ph'];
                                             $cur_auto['last_position'] = $lastPosition;
                                             $cur_auto['last_sync'] = $lastSync;
                                             $cur_auto['server_id'] = $server_id;
                                             $cur_auto['status'] = 'active';
-                                            $cur_auto->save();
-                                        } 
+                                            $cur_auto->save();    
+                                        }
+                                    } 
+                                    //если авто в базе есть, то мы его обновяем
+                                    else {
+                                        $cur_auto = $query[0];
+                                        $cur_auto['name'] = $object['nm'];
+                                        $cur_auto['imei'] = $object['uid'];
+                                        $cur_auto['sim_number'] = $object['ph'];
+                                        $cur_auto['last_position'] = $lastPosition;
+                                        $cur_auto['last_sync'] = $lastSync;
+                                        $cur_auto['server_id'] = $server_id;
+                                        $cur_auto['status'] = 'active';
+                                        $cur_auto->save();
                                     }
-                                    $wialon->logout();
-                                } catch (WialonException $exception) {
-                                    // WialonException is thrown when request fails or service returns error response.
+   
                                 }
+                                $wialon->logout();
+                            } catch (WialonException $exception) {
+                                // WialonException is thrown when request fails or service returns error response.
+                            }
                         }
                     })
-                //aaa
-
         ];
     }
 }

@@ -41,7 +41,7 @@ class AutoObserver
     {
         
         //замена imei
-        if($auto->wasChanged('imei' and $auto->client_id <> NULL)){
+        if($auto->wasChanged('imei') and $auto->client_id <> NULL){
             $event = new ClientEvent();
             $event->client_id = $auto->client->id;
             $event->event_type = EventType::TECHNICAL;
@@ -194,7 +194,8 @@ class AutoObserver
         if ($newStatus == 'deleted' and $payroll_type == 'prepay' and !$auto->wasChanged('client_id')){
             $auto->update([
                 'client_id' => NULL,
-                'sim_number' => NULL
+                'sim_number' => NULL,
+                'wln_id' => NULL
             ]);
             return;
         }
