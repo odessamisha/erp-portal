@@ -15,6 +15,7 @@ return new class extends Migration
             $table->id();
             $table->string('name')->isNotEmpty();
             $table->string('imei')->isNotEmpty();
+            $table->string('wln_id')->isNotEmpty();
             $table->string('sim_number')->nullable();
             $table->string('sim_serial_number')->nullable();
             $table->foreignId('tracker_supplier_id')->constrained('tracker_suppliers');
@@ -31,7 +32,7 @@ return new class extends Migration
             $table->timestamp('delete_date')->nullable();
             $table->timestamp('sleep_date')->nullable();
             $table->timestamps();
-            $table->unique(array('imei','server_id'));
+            $table->unique(array('imei','wln_id'));
         });
     }
 

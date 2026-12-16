@@ -150,8 +150,13 @@ class ListAutos extends ListRecords
                                         ->where('server_id', $server_id)
                                         ->get();  
                                     $cur_auto = $query[0];
+                                    //если авто никому не принадлежит, назначаем его клиенту
+                                    if ( $cur_auto['client_id'] == NULL)
+                                        {
                                             $cur_auto['client_id'] = $data['client_id'];
-                                            $cur_auto->save();    
+                                            $cur_auto->save();
+                                        }
+                                        
                                 }
                             }
                         
@@ -179,7 +184,7 @@ class ListAutos extends ListRecords
                     ])
                     ->action(function (array $data){
                         if ($data['server_id'] == 'all'){
-                            $servers = Server::all();
+                            $servers = Server::all()->where('server_type','wialon');
                             foreach ($servers as $server){
                                 // You can specify a custom host.
                                 $baseUri = $server->url;
@@ -206,7 +211,7 @@ class ListAutos extends ListRecords
                                     ];
                                     $svc = 'core/search_items';
                                     $objects = $wialon->unitByName($svc,$params);
-
+                                    
                                     
                                     foreach ($objects['items'] as $object){
                                         if ($object['pos'] == null)
@@ -231,6 +236,7 @@ class ListAutos extends ListRecords
                                                 'user_id' => Auth::user()->id,
                                                 'name'  => $object['nm'],
                                                 'imei' => $object['uid'],
+                                                'wln_id' => $object['id'],
                                                 'sim_number' => $object['ph'],
                                                 'tracker_supplier_id' => 1,
                                                 'server_id' => $server_id,
@@ -245,6 +251,7 @@ class ListAutos extends ListRecords
                                         else {
                                             $cur_auto = $query[0];
                                             $cur_auto['name'] = $object['nm'];
+                                            $cur_auto['wln_id'] = $object['id'];
                                             $cur_auto['sim_number'] = $object['ph'];
                                             $cur_auto['last_position'] = $lastPosition;
                                             $cur_auto['last_sync'] = $lastSync;
@@ -292,7 +299,6 @@ class ListAutos extends ListRecords
                                     foreach ($objects['items'] as $object){
                                         if ($object['pos'] == null)
                                             {
-                                                //dd($object);
                                                 $lastSync = null;
                                                 $lastPosition = null;
                                             } else {
