@@ -4,23 +4,26 @@ namespace App\Filament\Resources\Operations\Tables;
 
 //use App\Models\Auto;
 
-//use App\Models\ClientMessage;
+use App\Enums\MonthName;
 use App\Models\Operation;
-//use App\Models\Client;
 use Filament\Actions\BulkAction;
+use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\EditAction;
 use Filament\Actions\Action;
+use Filament\Tables\Enums\FiltersLayout;
 
-
+use Filament\Tables\Enums\RecordActionsPosition;
 use Filament\Tables\Columns\Summarizers\Sum;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Columns\SelectColumn;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Support\Facades\DB;
 use Malzariey\FilamentDaterangepickerFilter\Filters\DateRangeFilter;
 use Filament\Tables\Filters\SelectFilter;
 use Illuminate\Support\HtmlString;
+
+use Filament\Forms\Components\Select;
 
 class OperationsTable
 {
@@ -32,6 +35,7 @@ class OperationsTable
             ->columns([
                 TextColumn::make('client.name')
                     ->label('Название клиента')
+                    ->wrap()
                     ->url(function ($record){
                         if (isset($record->client_id)) {
                             return route('filament.admin.resources.clients.edit',['record' => $record->client_id]);
@@ -39,20 +43,36 @@ class OperationsTable
                         
                     })
                     ->openUrlInNewTab()
+                    ->description(function ($record){
+                        if (isset($record->client_id)) {
+                            return $record->client->client_type;
+                        }
+                    })
                     ->sortable()
                     ->searchable(),
 
-                TextColumn::make('client.client_type')
-                    ->label('Тип клиента')
-                    ->badge()
-                    ->sortable()
-                    ->searchable(),
-                    
-                    
+                SelectColumn::make('status')
+                    ->label('Статус операции')
+                    ->options(function ($record){
+                        if (isset($record->client_id)) {
+                            return array('pending' => 'В процессе', 'approved' => 'Подтверждена');
+                        } else {
+                            return array('pending' => 'В процессе');
+                        }    
+                }),
+
                 TextColumn::make('operation_type.description')
                     ->label('Операция')
                     ->badge()
+                    ->description(function ($record){
+                        if (isset($record->client_id)) {
+                            if ($record->client->client_type == 'business') {
+                                return $record->bas_status;
+                            }
+                        }    
+                    })    
                     ->sortable(),
+            
                 TextColumn::make('operation_period')
                     ->label('Период')
                     ->state(fn ($record) => "{$record->period_month?->getLabel()} {$record->period_year}")
@@ -129,7 +149,7 @@ class OperationsTable
 
                         
                 }),
-            ])             
+            ],layout: FiltersLayout::AboveContentCollapsible)             
             ->selectable()
             ->defaultSort('operation_ts','desc')
             ->recordActions([
@@ -161,20 +181,15 @@ class OperationsTable
                                 $record->active = true;
                                 $record->save();
                 })
-                ,
-                /*
-                DeleteAction::make()
-                    ->label('Удалить из БД')
-                    ->iconButton()
-                    ->hidden(fn (Operation $record) : bool => $record->operation_flow === 'payroll' || $record->active == false)        
-            */        
+                ,        
                 ],
                
             //position: RecordActionsPosition::BeforeCells
             )
             ->toolbarActions([
                 BulkActionGroup::make([
-                    //DeleteBulkAction::make(),
+                    DeleteBulkAction::make()
+                        ->label('Удалить из БД'),
                     BulkAction::make('toGarbage')
                         ->label('Перенести в корзину')
                         ->color('primary')
@@ -185,52 +200,38 @@ class OperationsTable
                                 $record->active = false;
                                 $record->save();
                             }
+                        }),
+                    BulkAction::make('changePeriod')
+                        ->label('Изменить период операций')
+                        ->icon('heroicon-o-calendar-days')
+                        ->schema([
+                            Select::make('period_month')
+                                ->label('Выберите месяц начисления')
+                                ->options(MonthName::class)
+                                ->default(date('M'))
+                                ->required(),
+
+                            Select::make('period_year')
+                                ->label('Выберите год начисления')
+                                ->options(
+                                    array_combine(
+                                        range(date('Y'), date('Y') + 10),
+                                        range(date('Y'), date('Y') + 10)
+                                    )
+                                )
+                                ->default(date('Y'))
+                                ->required(),
+                        ])    
+                        ->action(function ($records, array $data) {
+                            foreach($records as $record){    
+                                $record->period_month = $data['period_month'];
+                                $record->period_year = $data['period_year'];;
+                                $record->save();
+                            }
                         })
                     
                 ]),
-
-                Action::make('AddClient')
-                    ->label('Добавить клиента')
-                    ->url('/admin/clients/create'),
-
-                Action::make('TestAction')
-                    ->label('Тест сервиса')
-                    ->action(function () {
-
-                    $query = Operation::with(['client','operation_items'])
-                       ->where('bas_status','ready_for_1c');
-                
-                    $query->whereHas('provider',function (Builder $query) {
-                        $query->where('iban', 'UA383052990000026003044922252');
-                    });
-
-                    $operations = $query->get();
-                    dd($operations);
-
-                    $data = $operations->map(function (Operation $operation) {
-                        return [
-                            'crm_id'  => (string) $operation->id,
-                            'date'    => $operation->created_at->format('Y-m-d\TH:i:s'),
-                            'comment' => $operation->operation_code ?? '',
-                            'client'  => [
-                                'name'      => $operation->client->name,
-                                'edrpou'    => $operation->client->bank_account ?? '',
-                            ],
-                            'items' => $operation->operation_items->map(function ($item) {
-                                return [
-                                    'sku'              => $item->sku ?? '',
-                                    'name'             => $item->name,
-                                    'is_service'       => (bool) $item->is_service,
-                                    'qty'              => (float) $item->qty,
-                                    'price'            => (float) $item->price,
-                                    'vat_rate'         => (int) ($item->vat_rate ?? 20),
-                                ];
-                            })->values(),
-                        ];
-                    })->values();
-                    dd($data);    
-                          
-                    })    
+ 
             ]);
     }
 }

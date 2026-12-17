@@ -241,6 +241,7 @@ class ListAutos extends ListRecords
                                         ->where('status', 'sleep')
                                         ->get();  
                                         //создаем новое авто
+                                        //если такого атво нет на хранении
                                         if (count($sleep) == 0){
                                             $record = array(
                                                 'user_id' => Auth::user()->id,
@@ -258,7 +259,8 @@ class ListAutos extends ListRecords
                                             $cur_auto = Auto::create($record);
                                         } else {
                                             //есть такое авто на хранении
-                                            $cur_auto = $query[0];
+                                            //переводим его в актив
+                                            $cur_auto = $sleep[0];
                                             $cur_auto['name'] = $object['nm'];
                                             $cur_auto['wln_id'] = $object['id'];
                                             $cur_auto['sim_number'] = $object['ph'];
