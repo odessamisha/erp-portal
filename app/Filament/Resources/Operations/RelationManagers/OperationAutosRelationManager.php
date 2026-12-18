@@ -62,7 +62,7 @@ class OperationAutosRelationManager extends RelationManager
                     ->label('Номер авто')
                     ->sortable()
                     ->searchable(),
-                TextColumn::make('price')
+                TextColumn::make('price_desc')
                     ->label('Цена')
                     ->money('uah')
                     ->sortable()

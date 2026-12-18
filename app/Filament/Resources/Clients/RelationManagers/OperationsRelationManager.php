@@ -27,6 +27,8 @@ use Filament\Schemas\Components\Tabs\Tab;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\HtmlString;
 use App\Models\OperationAuto;
+use App\Models\Operation;
+use App\Filament\Resources\Operations\OperationResource;
 
 class OperationsRelationManager extends RelationManager
 {
@@ -88,9 +90,13 @@ class OperationsRelationManager extends RelationManager
     {
         return $table
             ->recordTitleAttribute('name')
+            //->recordUrl(
+            //            fn (Operation $record): string => OperationResource::getUrl('view', ['record' => $record])
+            //        )
             ->columns([
                 TextColumn::make('operation_flow')
                     ->label('Тип операции')
+                    
                     ->searchable()
                     ->badge(),
                 
@@ -104,15 +110,7 @@ class OperationsRelationManager extends RelationManager
                     ->label('Кол-во машин')
                     ->badge()
                     ->counts(['operation_autos' => fn (Builder $query) => $query,])
-                    ->action(
-                        Action::make('view_details')
-                            ->label('Детали начисления')
-                            ->modal()
-                            ->modalSubmitAction(false)
-                            ->modalCancelAction(fn() => null) 
-                            ->modalContent(fn($record) => view('operationViewAutos', ['record' => $record]))
-
-                    ),
+                   ,
                 
                 TextColumn::make('total')
                     ->label('Сумма операции')
@@ -158,7 +156,11 @@ class OperationsRelationManager extends RelationManager
                     ->modal()
                     ->modalSubmitAction(false)
                     ->modalCancelAction(fn() => null)
-                    ->modalContent(fn($record) => view('operationViewAutos', ['record' => $record]))
+                    ->modalHeading(fn (Operation $record) => "Позиции операции #{$record->id}")
+                    //->modalContent(fn($record) => view('operationViewAutos', ['record' => $record]))
+                    ->modalContent(fn (Operation $record) => view('filament.modals.operation-autos', [
+                        'operation' => $record,
+                    ]))
             ])
             ->toolbarActions([
                 BulkActionGroup::make([

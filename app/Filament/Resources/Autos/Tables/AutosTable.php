@@ -1,6 +1,7 @@
 <?php
 
 namespace App\Filament\Resources\Autos\Tables;
+use App\Filament\Resources\Clients\ClientResource;
 use App\Models\Auto;
 use App\Models\Client;
 use App\Models\Server;
@@ -14,6 +15,7 @@ use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Columns\ToggleColumn;
 use Filament\Tables\Table;
+use Filament\Support\Enums\FontWeight;
 use Filament\Actions\Action;
 use Filament\Actions\BulkAction;
 use Filament\Actions\ActionGroup;
@@ -50,6 +52,9 @@ class AutosTable
                 
                     TextColumn::make('sim_number')
                     ->label('Сим-карта')
+                    ->copyable()
+                    ->copyMessage('Скопировано!')
+                    ->copyMessageDuration(1500)
                     ->searchable()
                     ->toggleable(),
                 
@@ -64,6 +69,14 @@ class AutosTable
                 
                     TextColumn::make('client.name')
                     ->label('Клиент')
+                    ->weight(FontWeight::Bold)
+                    ->wrap()
+                    ->url(function ($record){
+                        if (isset($record->client_id)) {
+                        return ClientResource::getUrl('edit',['record' => $record->client_id]);    
+                        }
+                        
+                    })
                     ->sortable()
                     ->searchable(),
                 

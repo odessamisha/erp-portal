@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Operations\Tables;
 //use App\Models\Auto;
 
 use App\Enums\MonthName;
+use App\Filament\Resources\Clients\ClientResource;
 use App\Models\Operation;
 use Filament\Actions\BulkAction;
 use Filament\Actions\DeleteBulkAction;
@@ -38,7 +39,7 @@ class OperationsTable
                     ->wrap()
                     ->url(function ($record){
                         if (isset($record->client_id)) {
-                            return route('filament.admin.resources.clients.edit',['record' => $record->client_id]);
+                        return ClientResource::getUrl('edit',['record' => $record->client_id]);    
                         }
                         
                     })
