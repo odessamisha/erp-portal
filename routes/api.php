@@ -10,5 +10,5 @@ Route::middleware(VerifyOneCToken::class)
     ->prefix('1c')
     ->group(function(){
         Route::get('/invoices', [OneCInvoiceController::class, 'index']);
-        Route::post('/invoices/ask',[OneCInvoiceController::class, 'acknowledge']);
+        Route::post('/invoices/ack',[OneCInvoiceController::class, 'acknowledge']);
     });

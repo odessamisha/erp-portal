@@ -10,6 +10,7 @@ use App\Models\Operation;
 use App\Models\OperationAuto;
 use App\Models\OperationItem;
 use App\Models\Provider;
+use App\Models\PayLoad;
 
 use Filament\Actions\Action;
 use Filament\Actions\CreateAction;
@@ -421,6 +422,16 @@ class ListOperations extends ListRecords
                                             }
                                             //сохраняем операцию в базе
                                             $cur_operation = Operation::create($record);
+
+                                            //добавляем запись в протокол
+                                            $payload = PayLoad::firstOrNew([
+                                                'provider_id' => $data['provider_id'],
+                                                'load_date' => $tx->DATE_TIME_DAT_OD_TIM_P->format('Y-m-d'),
+                                            ]);
+                                            $payload->qty += 1;
+                                            $payload->suma += $tx->SUM;
+                                            $payload->name = "Импорт платежей за {$tx->DATE_TIME_DAT_OD_TIM_P->format('d-m-Y')}";
+                                            $payload->save();                                           
                                         }
                                         
                                     }

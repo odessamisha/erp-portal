@@ -15,6 +15,8 @@ return new class extends Migration
             //
             $table->string('bas_invoice_number',50)->after('bas_status')->nullable();
             $table->date('synced_with_1c_at')->after('bas_invoice_number')->nullable();
+            $table->date('bas_invoice_date')->after('bas_invoice_number')->nullable();
+            
         });
     }
 
@@ -27,6 +29,7 @@ return new class extends Migration
             //
             $table->dropColumn('synced_with_1c_at');
             $table->dropColumn('bas_invoice_number');
+            $table->dropColumn('bas_invoice_date');
         });
     }
 };

@@ -8,12 +8,18 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Database\Eloquent\Builder;
+use Carbon\Carbon;
 
 class OneCInvoiceController extends Controller
 {
     /**
      * Display a listing of the resource.
      */
+    /**
+     * Выгрузка счетов для внешней обработки 1С / BAS (без пагинации)
+     * GET /api/1c/invoices?date_from=2026-12-01&date_to=2026-12-13&only_new=1&iban=UA...
+     */
+
     public function index(Request $request): JsonResponse
     {
         //
@@ -57,6 +63,18 @@ class OneCInvoiceController extends Controller
                 $query->where('iban', $validated['iban']);
             });
         }    
+
+        if ($request->boolean('only_new', false)) {
+            $query->whereNull('bas_invoice_number');
+        }
+
+        if (!empty($validated['date_from'])) {
+            $query->where('operation_ts', '>=', Carbon::parse($validated['date_from'])->startOfDay());
+        }
+
+        if (!empty($validated['date_to'])) {
+            $query->where('operation_ts', '<=', Carbon::parse($validated['date_to'])->endOfDay());
+        }
         
         $operations = $query->orderBy('id')->get();
         
@@ -66,7 +84,7 @@ class OneCInvoiceController extends Controller
                 'crm_id'  => (string) $operation->id,
                 'date'    => $operation->created_at->format('Y-m-d\TH:i:s'),
                 'comment' => $operation->operation_code ?? '',
-                'invoice_num' => $operation->bas_invoice_number ??'',
+                //'invoice_num' => $operation->bas_invoice_number ??'',
                 'client'  => [
                     'name'      => $operation->client->name,
                     'edrpou'    => $operation->client->bank_account ?? '',
@@ -90,6 +108,52 @@ class OneCInvoiceController extends Controller
             'data'   => $data,
         ]);
     }
+
+    /**
+     * Подтверждение загрузки от 1С (сохраняем номер и дату счета BAS в Laravel)
+     * POST /api/1c/invoices/ack
+     */
+    public function acknowledge(Request $request): JsonResponse
+    {
+        $validator = Validator::make($request->all(), [
+            'crm_id'             => ['required', 'integer', 'exists:operations,id'],
+            'bas_invoice_number' => ['required', 'string', 'max:50'],
+            'bas_invoice_date'   => ['nullable', 'date'],
+        ], [
+            'crm_id.required'             => 'Не передан ID счета (crm_id)',
+            'crm_id.exists'               => 'Счет с указанным crm_id не найден в CRM',
+            'bas_invoice_number.required' => 'Не передан номер счета BAS (bas_invoice_number)',
+            'bas_invoice_date.date'       => 'Неверный формат даты счета BAS (ожидается YYYY-MM-DD)',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'status'  => 'error',
+                'message' => $validator->errors()->first(),
+                'errors'  => $validator->errors(),
+            ], 422);
+        }
+
+        $validated = $validator->validated();
+        
+        $data = $request->all();
+        \Log::info('Message is ', $data);
+
+        $operation = Operation::findOrFail($validated['crm_id']);
+        $operation->update([
+            'bas_invoice_number' => $validated['bas_invoice_number'],
+            'bas_invoice_date'   => $validated['bas_invoice_date'] ?? null,
+            'synced_with_1c_at'  => now(),
+            'bas_status' => 'synced_with_1c',
+        ]);
+
+        return response()->json([
+            'status'  => 'ok',
+            'message' => 'Operation marked as synced',
+        ]);
+    }
+
+
 
     /**
      * Store a newly created resource in storage.
