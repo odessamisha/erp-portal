@@ -331,10 +331,14 @@ class AutosRelationManager extends RelationManager
                         ->schema([
                             Select::make('tarif_id')
                                 ->label('Выберите основной тариф')
+                                ->required()
+                                ->default(1)
                                 ->options( fn() => Tarif::query()->where('tarif_type','base')->pluck('name', 'id')),
 
                             Select::make('sleep_tarif_id')
                                 ->label('Выберите тариф для хранения')
+                                ->required()
+                                ->default(3)
                                 ->options( fn() => Tarif::query()->where('tarif_type','sleep')->pluck('name', 'id')),
                         ])
                         ->action(function ($records, $data){
