@@ -3,8 +3,10 @@
 namespace App\Filament\Resources\Clients\RelationManagers;
 
 use App\Models\Auto;
+use App\Models\Tarif;
 use Filament\Actions\Action;
 use Filament\Actions\AssociateAction;
+use Filament\Actions\BulkActionGroup;
 use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
@@ -26,6 +28,7 @@ use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
 use Illuminate\Database\Eloquent\Builder;
 use Carbon\Carbon;
+use Filament\Actions\BulkAction;
 
 class AutosRelationManager extends RelationManager
 {
@@ -320,6 +323,29 @@ class AutosRelationManager extends RelationManager
             ])
 
             ->toolbarActions([
+                BulkActionGroup::make([
+                    BulkAction::make('changeTarif')
+                        ->label('Поменять тарифы')
+                        ->icon('heroicon-m-arrow-right-end-on-rectangle')
+                        ->requiresConfirmation()
+                        ->schema([
+                            Select::make('tarif_id')
+                                ->label('Выберите основной тариф')
+                                ->options( fn() => Tarif::query()->where('tarif_type','base')->pluck('name', 'id')),
+
+                            Select::make('sleep_tarif_id')
+                                ->label('Выберите тариф для хранения')
+                                ->options( fn() => Tarif::query()->where('tarif_type','sleep')->pluck('name', 'id')),
+                        ])
+                        ->action(function ($records, $data){
+                            
+                            foreach($records as $record){    
+                                $record->tarif_id = $data['tarif_id'];
+                                $record->sleep_tarif_id = $data['sleep_tarif_id'];
+                                $record->save();
+                            }
+                        })
+                ]),
                 CreateAction::make()
                     ->label('Создать новое авто'),
                 
