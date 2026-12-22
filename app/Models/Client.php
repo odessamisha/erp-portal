@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Str;
 
 class Client extends Model
 {
@@ -68,6 +69,25 @@ class Client extends Model
     public function operations(): hasMany
     {
         return $this->hasMany(Operation::class);
+    }
+
+    public function payrolls(): hasMany
+    {
+        return $this->hasMany(Operation::class)->where('operation_flow','payroll');
+    }
+
+    public function incomings(): hasMany
+    {
+        return $this->hasMany(Operation::class)->where('operation_flow','incoming');
+    }
+
+    protected static function booted(): void
+    {
+        static::creating(function (Client $client) {
+            if (empty($client->access_token)) {
+                $client->access_token = Str::random(20);
+            }
+        });
     }
 
     public function handleCreditLimit()

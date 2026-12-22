@@ -37,6 +37,10 @@ return [
 
     'onec' => [
         'token' => env('ONEC_API_TOKEN'),
-    ]
+    ],
+
+    'telegram-bot-api' => [
+        'token' => env('TELEGRAM_TOKEN'),
+    ],
 
 ];

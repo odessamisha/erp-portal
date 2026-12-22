@@ -64,10 +64,14 @@ class ClientForm
                                     Fieldset::make()
                                         ->columns(3)
                                         ->schema([
-                                            TextInput::make('contract_number')
-                                                ->columnSpan(2)
-                                                ->label('Номер договора'),
+                                            TextInput::make('bank_account')
+                                                ->label('Код ОКПО:')
+                                                ->placeholder('Введите Код ОКПO клиента')
+                                                ->required(fn (Get $get): bool => $get('client_type') == 'business'),    
 
+                                            TextInput::make('contract_number')
+                                                ->label('Номер договора'),
+                                            
                                             DatePicker::make('contract_date')
                                                 ->label('Дата договора')
                                                 ->default(now()),
