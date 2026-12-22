@@ -90,6 +90,7 @@ class ClientForm
                                         ->columnSpan(1)
                                         ->label('Город')
                                         ->default(1)
+                                        ->searchable()
                                         ->relationship('city', 'name')
                                         ->createOptionForm([
                                             TextInput::make('name')
