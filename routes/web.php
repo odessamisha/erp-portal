@@ -39,7 +39,7 @@ Route::middleware('throttle:30,1')->group(function () {
 Route::post('/webhook/incoming_messages', [\App\Http\Controllers\WebhookController::class, 'incomingMessages']);
 Route::post('/webhook/status_message', [\App\Http\Controllers\WebhookController::class, 'statusMessage']);
 
-
+/*
 Route::get('/test-session', function () {
     $clients = \App\Models\Client::all();
     foreach ($clients as $client) {
@@ -48,3 +48,5 @@ Route::get('/test-session', function () {
     }
     return 'ready';
 });
+
+*/
