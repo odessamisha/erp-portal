@@ -33,22 +33,7 @@ class AppServiceProvider extends ServiceProvider
              URL::forceScheme(scheme:'https');
         }
 
-        $this->app->singleton(Configuration::class, function () {
-        $stack = HandlerStack::create();
-
-        // Принудительно меняем протокол любого запроса на HTTP/1.1 перед отправкой в cURL
-        $stack->push(Middleware::mapRequest(function (RequestInterface $request) {
-            return $request->withProtocolVersion('1.1');
-        }));
-
-        return new Configuration(
-            enableHttp2: false,
-            clientOptions: [
-                'handler' => $stack,
-                'version' => '1.1',
-            ]
-        );
-    });
+        
     }
 
     /**
@@ -61,6 +46,24 @@ class AppServiceProvider extends ServiceProvider
         Auto::observe(AutoObserver::class);
         ClientMessage::observe(ClientMessageObserver::class);
         Client::observe(ClientObserver::class);
+
+
+        $this->app->extend(Nutgram::class, function (Nutgram $bot) {
+            $stack = HandlerStack::create();
+            $stack->push(Middleware::mapRequest(function (RequestInterface $request) {
+                return $request->withProtocolVersion('1.1');
+            }));
+
+            $config = new Configuration(
+                enableHttp2: false,
+                clientOptions: [
+                    'handler' => $stack,
+                    'version' => '1.1',
+                ]
+            );
+
+            return new Nutgram(config('nutgram.token'), $config);
+        });
     }
 
     
