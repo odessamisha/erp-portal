@@ -11,14 +11,14 @@ return [
     // Настройки самого ядра Nutgram
     'config' => [
         'client' => [
+            'enableHttp2' => false,
+
         ],
     ],
 
     // Set if the service provider should automatically load
     // handlers from /routes/telegram.php
     'routes' => true,
-
-    'enableHttp2' => false,
 
     // Enable or disable Nutgram mixins
     'mixins' => false,
