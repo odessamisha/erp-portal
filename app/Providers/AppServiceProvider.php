@@ -15,6 +15,7 @@ use App\Models\ClientMessage;
 use App\Observers\ClientMessageObserver;
 use Illuminate\Support\Facades\URL;
 use SergiX44\Nutgram\Configuration;
+use GuzzleHttp\HandlerStack;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -30,16 +31,21 @@ class AppServiceProvider extends ServiceProvider
         }
 
         $this->app->singleton(Configuration::class, function () {
-            return new Configuration(
-                enableHttp2: false,
-                clientOptions: [
-                    'version' => 1.1,
-                    'curl' => [
-                        CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
-                    ],
-                ]
-            );
-        });
+        $stack = HandlerStack::create();
+
+        // Принудительно меняем протокол любого запроса на HTTP/1.1 перед отправкой в cURL
+        $stack->push(Middleware::mapRequest(function (RequestInterface $request) {
+            return $request->withProtocolVersion('1.1');
+        }));
+
+        return new Configuration(
+            enableHttp2: false,
+            clientOptions: [
+                'handler' => $stack,
+                'version' => '1.1',
+            ]
+        );
+    });
     }
 
     /**
