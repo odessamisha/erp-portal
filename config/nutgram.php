@@ -11,10 +11,6 @@ return [
     // Настройки самого ядра Nutgram
     'config' => [
         'client' => [
-            'version' => 1.1,
-            'curl' => [
-                CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
-            ],
         ],
     ],
 
