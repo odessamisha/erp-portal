@@ -48,22 +48,6 @@ class AppServiceProvider extends ServiceProvider
         Client::observe(ClientObserver::class);
 
 
-        $this->app->extend(Nutgram::class, function (Nutgram $bot) {
-            $stack = HandlerStack::create();
-            $stack->push(Middleware::mapRequest(function (RequestInterface $request) {
-                return $request->withProtocolVersion('1.1');
-            }));
-
-            $config = new Configuration(
-                enableHttp2: false,
-                clientOptions: [
-                    'handler' => $stack,
-                    'version' => '1.1',
-                ]
-            );
-
-            return new Nutgram(config('nutgram.token'), $config);
-        });
     }
 
     
