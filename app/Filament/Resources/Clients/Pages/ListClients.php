@@ -19,7 +19,7 @@ class ListClients extends ListRecords
             ->selectRaw('COUNT(CASE WHEN client_type = '.'"business"'.' AND provider_id = 5 THEN 1 END) AS business_l')
             ->selectRaw('COUNT(CASE WHEN client_type = '.'"business"'.' AND provider_id = 3 THEN 1 END) AS business_s')
             ->selectRaw('COUNT(CASE WHEN client_type = '.'"business"'.' AND provider_id = 2 THEN 1 END) AS business_a')
-            ->selectRaw('COUNT(CASE WHEN balance < 0 THEN 1 END) AS dolgi')
+            ->selectRaw('COUNT(CASE WHEN balance <= credit_balance THEN 1 END) AS dolgi')
             ->selectRaw('COUNT(CASE WHEN is_locked IS TRUE THEN 1 END) AS block')
             ->selectRaw('COUNT(CASE WHEN is_active IS FALSE THEN 1 END) AS garbage')
 
@@ -56,7 +56,7 @@ class ListClients extends ListRecords
 
             'dolgi' => Tab::make()->label('Должники')
                 ->modifyQueryUsing(function (Builder $query) {
-                    return $query->where('balance','<',0);
+                    return $query->whereRaw('balance <= credit_balance');
                 })
                 ->badge($counts->dolgi)
                 ->badgeColor('info'),
