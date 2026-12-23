@@ -11,6 +11,12 @@ return [
     // Настройки самого ядра Nutgram
     'config' => [
         'enableHttp2' => false,
+        'clientOptions' => [
+            'version' => 1.1, // Принудительно говорим Guzzle использовать HTTP/1.1
+            'curl' => [
+                CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1, // Принудительно на уровне самого cURL
+            ],
+        ],
     ],
 
     // Set if the service provider should automatically load
