@@ -19,6 +19,7 @@ use GuzzleHttp\Middleware;
 use Psr\Http\Message\RequestInterface;
 use SergiX44\Nutgram\Configuration;
 use SergiX44\Nutgram\Nutgram;
+use Nutgram\Laravel\RunningMode\LaravelWebhook;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -47,6 +48,34 @@ class AppServiceProvider extends ServiceProvider
         ClientMessage::observe(ClientMessageObserver::class);
         Client::observe(ClientObserver::class);
 
+        $this->app->extend(Nutgram::class, function () {
+            $stack = HandlerStack::create();
+            $stack->push(Middleware::mapRequest(function (RequestInterface $request) {
+                return $request->withProtocolVersion('1.1');
+            }));
+
+            $config = new Configuration(
+                enableHttp2: false,
+                clientOptions: [
+                    'handler' => $stack,
+                    'version' => '1.1',
+                ]
+            );
+
+            $bot = new Nutgram(config('nutgram.token'), $config);
+
+            // Если работаете через вебхук в продакшене:
+            if (config('nutgram.safe_mode')) {
+                $bot->setRunningMode(LaravelWebhook::class);
+            }
+
+            // Обязательно заново подключаем файл с командами и обработчиками!
+            if (config('nutgram.routes')) {
+                require base_path('routes/telegram.php');
+            }
+
+            return $bot;
+        });
 
     }
 
