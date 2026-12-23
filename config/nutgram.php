@@ -8,7 +8,15 @@ return [
     'safe_mode' => env('APP_ENV', 'local') === 'production',
 
     // Extra or specific configurations
-    'config' => [],
+    // Настройки самого ядра Nutgram
+    'config' => [
+        'client' => [
+            'version' => 1.1,
+            'curl' => [
+                CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
+            ],
+        ],
+    ],
 
     // Set if the service provider should automatically load
     // handlers from /routes/telegram.php
