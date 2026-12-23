@@ -20,6 +20,7 @@ use Psr\Http\Message\RequestInterface;
 use SergiX44\Nutgram\Configuration;
 use SergiX44\Nutgram\Nutgram;
 use Nutgram\Laravel\RunningMode\LaravelWebhook;
+use Psr\SimpleCache\CacheInterface;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -48,13 +49,14 @@ class AppServiceProvider extends ServiceProvider
         ClientMessage::observe(ClientMessageObserver::class);
         Client::observe(ClientObserver::class);
 
-        $this->app->extend(Nutgram::class, function () {
+        $this->app->extend(Nutgram::class, function ($bot, $app) {
             $stack = HandlerStack::create();
             $stack->push(Middleware::mapRequest(function (RequestInterface $request) {
                 return $request->withProtocolVersion('1.1');
             }));
 
             $config = new Configuration(
+                cache: $app->make(CacheInterface::class), // Обязательно для работы Conversation!
                 enableHttp2: false,
                 clientOptions: [
                     'handler' => $stack,
