@@ -18,6 +18,8 @@ return [
     // handlers from /routes/telegram.php
     'routes' => true,
 
+    'enableHttp2' => false,
+
     // Enable or disable Nutgram mixins
     'mixins' => false,
 

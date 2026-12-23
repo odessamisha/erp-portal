@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::table('clients', function (Blueprint $table) {
             //
-            $table->bigInteger('telegram_chat_id')->index();
+            $table->bigInteger('telegram_chat_id')->nullable()->index();
         });
     }
 

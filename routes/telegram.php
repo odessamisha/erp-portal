@@ -18,7 +18,7 @@ use App\Telegram\Conversations\RegisterConversation;
 
 $bot->onCommand('start', function (Nutgram $bot) {
     $bot->sendMessage('Hello, world!');
-    \Log::info('Chat Id ='. $bot->chatId());
+   //\Log::info('Chat Id ='. $bot->chatId());
 })->description('The start command!');
 
 $bot->onCommand('balance', function (Nutgram $bot) {
@@ -37,7 +37,7 @@ $bot->onCommand('balance', function (Nutgram $bot) {
         text: "💰 <b>Ваш текущий баланс:</b> {$balance} грн.",
         parse_mode: ParseMode::HTML
     );
-});
+})->description('Проверка баланса');
 
 // 1. Быстрый вариант: /register alexey
 $bot->onCommand('register {user_token}', function (Nutgram $bot, string $user_token) {
@@ -56,4 +56,4 @@ $bot->onCommand('register {user_token}', function (Nutgram $bot, string $user_to
 });
 
 // 2. Пошаговый вариант: просто /register
-$bot->onCommand('register', RegisterConversation::class);
+$bot->onCommand('register', RegisterConversation::class)->description('Регистрация');
