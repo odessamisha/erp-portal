@@ -14,6 +14,7 @@ use App\Observers\ClientObserver;
 use App\Models\ClientMessage;
 use App\Observers\ClientMessageObserver;
 use Illuminate\Support\Facades\URL;
+use SergiX44\Nutgram\Configuration;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -27,6 +28,18 @@ class AppServiceProvider extends ServiceProvider
         if (env(key: 'APP_ENV') !=='local') {
              URL::forceScheme(scheme:'https');
         }
+
+        $this->app->singleton(Configuration::class, function () {
+            return new Configuration(
+                enableHttp2: false,
+                clientOptions: [
+                    'version' => 1.1,
+                    'curl' => [
+                        CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
+                    ],
+                ]
+            );
+        });
     }
 
     /**
