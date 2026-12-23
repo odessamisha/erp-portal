@@ -14,8 +14,11 @@ use App\Observers\ClientObserver;
 use App\Models\ClientMessage;
 use App\Observers\ClientMessageObserver;
 use Illuminate\Support\Facades\URL;
-use SergiX44\Nutgram\Configuration;
 use GuzzleHttp\HandlerStack;
+use GuzzleHttp\Middleware;
+use Psr\Http\Message\RequestInterface;
+use SergiX44\Nutgram\Configuration;
+use SergiX44\Nutgram\Nutgram;
 
 class AppServiceProvider extends ServiceProvider
 {
