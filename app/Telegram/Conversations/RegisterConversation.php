@@ -11,37 +11,37 @@ class RegisterConversation extends Conversation
     // Первый шаг: спрашиваем username
     public function start(Nutgram $bot): void
     {
-        $bot->sendMessage('Введите ваш username (или отправьте /cancel для отмены):');
+        $bot->sendMessage('Введите ваш Токен (или отправьте /cancel для отмены):');
 
         // Указываем, какой метод вызовет следующее сообщение от пользователя
-        $this->next('handleUsername');
+        $this->next('handleUserToken');
     }
 
         // Второй шаг: принимаем ответ и привязываем аккаунт
-    public function handleUsername(Nutgram $bot): void
+    public function handleUserToken(Nutgram $bot): void
     {
-        $username = trim((string) $bot->message()?->text);
+        $user_token = trim((string) $bot->message()?->text);
 
         // Позволяем пользователю прервать диалог
-        if ($username === '/cancel') {
+        if ($user_token === '/cancel') {
             $bot->sendMessage('Регистрация отменена.');
             $this->end();
             return;
         }
 
-        $client = Client::where('username', $username)->first();
+        $client = Client::where('access_token', $user_token)->first();
 
         if (! $client) {
-            $bot->sendMessage("Пользователь «{$username}» не найден. Попробуйте ввести еще раз или нажмите /cancel:");
+            $bot->sendMessage("Пользователь с токеном «{$user_token}» не найден. Попробуйте ввести еще раз или нажмите /cancel:");
             // Не вызываем $this->end(), бот снова ждет ввод в этот же метод
             return;
         }
 
         $client->update([
-            'exchange_data' => $bot->chatId(),
+            'telegram_chat_id' => $bot->chatId(),
         ]);
 
-        $bot->sendMessage("✅ Аккаунт {$username} успешно привязан!");
+        $bot->sendMessage("✅ Аккаунт {$client->name} успешно привязан!");
 
         // Обязательно завершаем диалог, чтобы бот вернулся в обычный режим
         $this->end();
