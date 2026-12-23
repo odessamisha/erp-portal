@@ -10,10 +10,7 @@ return [
     // Extra or specific configurations
     // Настройки самого ядра Nutgram
     'config' => [
-        'client' => [
-            'enableHttp2' => false,
-
-        ],
+        'enableHttp2' => false,
     ],
 
     // Set if the service provider should automatically load
