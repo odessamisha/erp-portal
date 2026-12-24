@@ -2,7 +2,6 @@
 /** @var SergiX44\Nutgram\Nutgram $bot */
 
 use SergiX44\Nutgram\Nutgram;
-
 use SergiX44\Nutgram\Telegram\Properties\ParseMode;
 use App\Models\Client;
 use App\Telegram\Conversations\RegisterConversation;
@@ -18,11 +17,7 @@ use App\Telegram\Conversations\RegisterConversation;
 */
 
 $bot->onCommand('start', function (Nutgram $bot) {
-    
-    
-
     $bot->sendMessage('Вас вітає TelegramBot системи обслуговування клієнтів Armatel GPS');
-   //\Log::info('Chat Id ='. $bot->chatId());
 })->description('Стартовая страница');
 
 $bot->onCommand('balance', function (Nutgram $bot) {
@@ -61,3 +56,22 @@ $bot->onCommand('register {user_token}', function (Nutgram $bot, string $user_to
 
 // 2. Пошаговый вариант: просто /register
 $bot->onCommand('register', RegisterConversation::class)->description('Регистрация');
+
+// 3. Проверка операций
+$bot->onCommand('operations', function (Nutgram $bot) {
+    $client = Client::where('telegram_chat_id', $bot->chatId())->first();
+
+    if (! $client) {
+        $bot->sendMessage(
+            text: 'Ваш аккаунт Telegram не привязан. Отправьте команду /register <ВАШ ТОКЕН>'
+        );
+        return;
+    }
+
+    $balance = number_format($client->balance, 2, '.', ' ');
+
+    $bot->sendMessage(
+        text: "💰 <b>Ваш текущие операции:</b>",
+        parse_mode: ParseMode::HTML
+    );
+})->description('Последние операции');
