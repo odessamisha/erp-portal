@@ -133,7 +133,7 @@ class AutosTable
             ->recordActions([
                 ActionGroup::make([
                     EditAction::make(),
-
+/*
                     Action::make('clientLink')
                         ->label('Назначить клиенту')
                         ->icon('heroicon-o-arrow-right-end-on-rectangle'),
@@ -145,7 +145,7 @@ class AutosTable
                     Action::make('toSleep')
                         ->label('Перевести на хранение')
                         ->icon('heroicon-o-archive-box-x-mark'),
-                    
+ */                   
                     DeleteAction::make()
                         ->label('Удалить из БД')    
                 ])

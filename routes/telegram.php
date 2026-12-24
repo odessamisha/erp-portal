@@ -2,6 +2,7 @@
 /** @var SergiX44\Nutgram\Nutgram $bot */
 
 use SergiX44\Nutgram\Nutgram;
+
 use SergiX44\Nutgram\Telegram\Properties\ParseMode;
 use App\Models\Client;
 use App\Telegram\Conversations\RegisterConversation;
@@ -17,9 +18,12 @@ use App\Telegram\Conversations\RegisterConversation;
 */
 
 $bot->onCommand('start', function (Nutgram $bot) {
-    $bot->sendMessage('Hello, world!');
+    
+    
+
+    $bot->sendMessage('Вас вітає TelegramBot системи обслуговування клієнтів Armatel GPS');
    //\Log::info('Chat Id ='. $bot->chatId());
-})->description('The start command!');
+})->description('Стартовая страница');
 
 $bot->onCommand('balance', function (Nutgram $bot) {
     $client = Client::where('telegram_chat_id', $bot->chatId())->first();
