@@ -17,6 +17,7 @@ use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Components\Fieldset;
 use Illuminate\Support\Facades\Auth;
 use App\Models\Client;
+use Illuminate\Database\Eloquent\Builder;
 
 class ClientForm
 {
@@ -50,15 +51,31 @@ class ClientForm
                                         ,
                                     Select::make('payroll_type')
                                         ->label('Тип начисления')
-                                        ->default('postpay')
-                                        ->options(['prepay' => 'Предоплата (PREPAY)', 'postpay' => 'По факту (POSTPAY)'])
+                                        ->options(function(Get $get){
+                                            if ($get('client_type') === 'private') {
+                                                return array('prepay' => 'Предоплата (PREPAY)');
+                                            } else {
+                                                return array('prepay' => 'Предоплата (PREPAY)','postpay' => 'По факту (POSTPAY)');
+                                            }
+                                        })      
                                         ->required()
                                         ,
                                     Select::make('provider_id')
                                         ->columnSpan(2)
                                         ->default(1)
                                         ->label('Поставщик услуг')
-                                        ->relationship('provider', 'name')
+                                        ->relationship(
+                                            name: 'provider',
+                                            titleAttribute: 'name',
+                                            modifyQueryUsing: function (Builder $query, Get $get) {
+                                                if ($get('client_type') === 'private') {
+                                                    return $query->whereLike('name','%без договор%');
+                                                }elseif ($get('client_type') === 'business'){
+                                                    return $query->whereLike('name','%по договору%');
+                                                }
+                                            }
+
+                                        )
                                         ->required(),
 
                                     Fieldset::make()
