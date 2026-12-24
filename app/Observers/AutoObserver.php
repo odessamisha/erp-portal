@@ -113,7 +113,7 @@ class AutoObserver
         //назначение авто клиенту - запись события
         if ($auto->wasChanged('client_id') and $auto->getOriginal('client_id') == NULL and $prevStatus == 'active'){
             $event = new ClientEvent();
-            $event->client_id = $auto->client->id;
+            $event->client_id = $auto->client_id;
             $event->event_type = EventType::BILLING;
             $event->status = 'completed';
             $event->closed_at = now();
