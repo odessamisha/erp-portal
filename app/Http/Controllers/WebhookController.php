@@ -22,8 +22,7 @@ class WebhookController extends Controller
         // For debugging purposes, you can log or inspect the incoming data
         // You can process the data as needed, for example, save it to the database
         // For demonstration, let's just log the data
-        \Log::info('Incoming message received:', $data);
-
+        
         
         // Process the webhook (e.g., update transaction status in your database)
         $message_id = $request->input('message_id');
@@ -45,7 +44,6 @@ class WebhookController extends Controller
         $message->error_message = $description;
         $message->delivered_at = now();
         $message->save();        
-        \Log::info('Message status updated: ' . $message->id);
         return response()->json(['status' => 'success']);
     }
 }

@@ -28,6 +28,7 @@ use Filament\Actions\ActionGroup;
 use Filament\Tables\Enums\RecordActionsPosition;
 use Filament\Tables\Filters\Filter;
 use SergiX44\Nutgram\Nutgram;
+use SergiX44\Nutgram\RunningMode\Fake;
 use SergiX44\Nutgram\Telegram\Properties\ParseMode;
 
 class ClientsTable
@@ -120,15 +121,18 @@ class ClientsTable
                     Action::make('sendBalance')
                     ->label('Отправить баланс')
                     ->icon('heroicon-o-banknotes')
+                    ->hidden(fn($record): bool => $record->telegram_chat_id == NULL)
                     ->action(function($record){
                         // Получаем экземпляр Nutgram
                         $bot = app(Nutgram::class);
+                        $bot->setRunningMode(Fake::class);
                         // Отправляем сообщение клиенту по его telegram_id
+                        $balance = number_format($record->balance, 2, '.', ' ');
                         $bot->sendMessage(
-                            text: "Привет! Ваш новый баланс: <b>1 500 ₽</b>",
+                            text: "💰 <b>Ваш текущий баланс:</b> {$balance} грн.",
                             chat_id: $record->telegram_chat_id,
                             parse_mode: ParseMode::HTML // или ParseMode::MARKDOWN_LEGACY
-);
+                        );
                     }),
                 ])
 

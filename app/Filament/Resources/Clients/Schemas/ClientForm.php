@@ -51,13 +51,15 @@ class ClientForm
                                         ,
                                     Select::make('payroll_type')
                                         ->label('Тип начисления')
+                                        
                                         ->options(function(Get $get){
                                             if ($get('client_type') === 'private') {
                                                 return array('prepay' => 'Предоплата (PREPAY)');
                                             } else {
                                                 return array('prepay' => 'Предоплата (PREPAY)','postpay' => 'По факту (POSTPAY)');
                                             }
-                                        })      
+                                        })     
+                                        
                                         ->required()
                                         ,
                                     Select::make('provider_id')

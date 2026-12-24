@@ -18,14 +18,14 @@ use App\Telegram\Conversations\RegisterConversation;
 
 $bot->onCommand('start', function (Nutgram $bot) {
     $bot->sendMessage('Вас вітає TelegramBot системи обслуговування клієнтів Armatel GPS');
-})->description('Стартовая страница');
+})->description('Початкова сторінка');
 
 $bot->onCommand('balance', function (Nutgram $bot) {
     $client = Client::where('telegram_chat_id', $bot->chatId())->first();
 
     if (! $client) {
         $bot->sendMessage(
-            text: 'Ваш аккаунт Telegram не привязан. Отправьте команду /register <ВАШ ТОКЕН>'
+            text: 'Ваш аккаунт не привʼязан до Telegram. Відправте команду /register <ВАШ ТОКЕН>'
         );
         return;
     }
@@ -33,17 +33,17 @@ $bot->onCommand('balance', function (Nutgram $bot) {
     $balance = number_format($client->balance, 2, '.', ' ');
 
     $bot->sendMessage(
-        text: "💰 <b>Ваш текущий баланс:</b> {$balance} грн.",
+        text: "💰 <b>Ваш поточний баланс:</b> {$balance} грн.",
         parse_mode: ParseMode::HTML
     );
-})->description('Проверка баланса');
+})->description('Перевірка балансу');
 
 // 1. Быстрый вариант: /register alexey
 $bot->onCommand('register {user_token}', function (Nutgram $bot, string $user_token) {
     $client = Client::where('access_token', $user_token)->first();
 
     if (! $client) {
-        $bot->sendMessage("Пользователь с токеном «{$user_token}» не найден.");
+        $bot->sendMessage("Користувача з токеном «{$user_token}» не знайдено.");
         return;
     }
 
@@ -51,7 +51,7 @@ $bot->onCommand('register {user_token}', function (Nutgram $bot, string $user_to
         'telegram_chat_id' => $bot->chatId(),
     ]);
 
-    $bot->sendMessage("✅ Аккаунт {$client->name} успешно привязан!");
+    $bot->sendMessage("✅ Аккаунт {$client->name} успішно привʼязан!");
 });
 
 // 2. Пошаговый вариант: просто /register
@@ -63,7 +63,7 @@ $bot->onCommand('operations', function (Nutgram $bot) {
 
     if (! $client) {
         $bot->sendMessage(
-            text: 'Ваш аккаунт Telegram не привязан. Отправьте команду /register <ВАШ ТОКЕН>'
+            text: 'Ваш аккаунт не привʼязан до Telegram. Відправте команду /register <ВАШ ТОКЕН>'
         );
         return;
     }
@@ -71,7 +71,7 @@ $bot->onCommand('operations', function (Nutgram $bot) {
     $balance = number_format($client->balance, 2, '.', ' ');
 
     $bot->sendMessage(
-        text: "💰 <b>Ваш текущие операции:</b>",
+        text: "💰 <b>Ваші поточні операції:</b>",
         parse_mode: ParseMode::HTML
     );
-})->description('Последние операции');
+})->description('Остані операції');
