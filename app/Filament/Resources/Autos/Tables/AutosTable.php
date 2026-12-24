@@ -160,6 +160,7 @@ class AutosTable
                         ->schema([
                             Select::make('client_id')
                                 ->label('Выберите название клиента')
+                                ->searchable()
                                 ->options( fn() => Client::query()->pluck('name', 'id')),
 
                         ])
