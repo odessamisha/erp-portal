@@ -11,6 +11,7 @@ use Filament\Notifications\Notification;
 use Filament\Actions\Action;
 use App\Filament\Resources\Clients\ClientResource;
 use App\Models\User;
+use Throwable;
 
 #[Signature('app:check-event-reminder')]
 #[Description('Check events reminder')]
@@ -22,18 +23,23 @@ class checkEventReminder extends Command
     public function handle()
     {
         //
-        $curEvent = ClientEvent::whereDate('reminder_date','<=',now())
+        $curEvents = ClientEvent::with('client')
+            ->whereDate('reminder_date','<=',today())
+            ->whereNull('reminded_at')
             ->where('status','in_progress')
             ->where('event_type', EventType::CALL)
             ->get();
 
-        if (count($curEvent) == 0){
+        if (count($curEvents) == 0){
             $this->info('No events');
             return;
         }    
-        
-        foreach( $curEvent as $event ){
-            Notification::make()
+
+        foreach( $curEvents as $event ){
+            try{
+
+                // 1. Отправляем в колокольчик Filament v5
+                Notification::make()
                 ->title('Напоминание о звонке')
                 ->body("Незавершенное событие для клиента {$event->client->name}.")
                 ->warning() // иконка статуса (success, warning, danger, info)
@@ -44,7 +50,17 @@ class checkEventReminder extends Command
                     ->url(ClientResource::getUrl('edit',['record' => $event->client_id]))
                 ])
                 ->sendToDatabase(User::all());
+                
+                // 2. Фиксируем время отправки
+                $event->update([
+                    'reminded_at' => now(),
+                ]);
+            } catch (Throwable $e) {
+                report($e);
+            }
         }
+
+        $this->info("Обработано напоминаний: {$curEvents->count()}");
 
     }
 }
