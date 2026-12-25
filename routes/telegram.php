@@ -123,11 +123,11 @@ $bot->fallback(function (Nutgram $bot) {
     if ($text) {
         $crm_chat_id = config('nutgram.crm_chat_id');
         $bot->sendMessage("Ваше повідомлення передано в службу підтримки користувачів");
-        $bot->sendMessage(
-            text: "Новое сообщение от {$client->name}:<br>{$text}",
-            chat_id: '-1006078191330',
-            parse_mode: ParseMode::HTML // или ParseMode::MARKDOWN_LEGACY
-        );
+        //$bot->sendMessage(
+        //    text: "Новое сообщение от {$client->name}:<br>{$text}",
+        //    chat_id: '-1006078191330',
+        //    parse_mode: ParseMode::HTML // или ParseMode::MARKDOWN_LEGACY
+        //);
 
     }
 });
