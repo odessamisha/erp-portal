@@ -73,7 +73,7 @@ class AppServiceProvider extends ServiceProvider
 
             // Обязательно заново подключаем файл с командами и обработчиками!
             if (config('nutgram.routes')) {
-                require base_path('routes/telegram.php');
+                //require base_path('routes/telegram.php');
             }
 
             return $bot;

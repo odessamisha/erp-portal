@@ -5,6 +5,7 @@ use SergiX44\Nutgram\Nutgram;
 use SergiX44\Nutgram\Telegram\Properties\ParseMode;
 use App\Models\Client;
 use App\Telegram\Conversations\RegisterConversation;
+use SergiX44\Nutgram\Telegram\Properties\ChatType;
 
 /*
 |--------------------------------------------------------------------------
@@ -15,6 +16,16 @@ use App\Telegram\Conversations\RegisterConversation;
 | handlers are loaded by the NutgramServiceProvider. Enjoy!
 |
 */
+
+// Пропускаем дальше ТОЛЬКО личные чаты (игнорируем каналы, группы и супергруппы)
+$bot->middleware(function (Nutgram $bot, $next) {
+    if ($bot->chat()?->type !== ChatType::PRIVATE) {
+        return; // Просто выходим, ничего не делая
+    }
+
+    $next($bot);
+});
+
 
 $bot->onCommand('start', function (Nutgram $bot) {
     $bot->sendMessage('Вас вітає TelegramBot системи обслуговування клієнтів Armatel GPS');
@@ -110,25 +121,32 @@ $bot->onCommand('operations', function (Nutgram $bot) {
 // Обработка любого текстового сообщения
 
 $bot->fallback(function (Nutgram $bot) {
-    
+    $crmChannelId = config('nutgram.crm_chat_id');
+
     $client = Client::where('telegram_chat_id', $bot->chatId())->first();
 
+    
     if (! $client) {
         $bot->sendMessage(
             text: 'Ваш аккаунт не привʼязан до Telegram. Відправте команду /register <ВАШ ТОКЕН>'
         );
         return;
     }
-    $text = $bot->message()?->text;
-    if ($text) {
-        $crm_chat_id = config('nutgram.crm_chat_id');
-        $bot->sendMessage("Ваше повідомлення передано в службу підтримки користувачів");
-        //$bot->sendMessage(
-        //    text: "Новое сообщение от {$client->name}:<br>{$text}",
-        //    chat_id: '-1006078191330',
-        //    parse_mode: ParseMode::HTML // или ParseMode::MARKDOWN_LEGACY
-        //);
 
+    $message = $bot->message();
+    
+    if (! $message) {
+        return;
     }
+
+    
+    $bot->forwardMessage(
+        chat_id: $crmChannelId,
+        from_chat_id: $bot->chatId(),
+        message_id: $message->message_id,
+    );
+       
+    $bot->sendMessage("Ваше повідомлення передано в службу підтримки користувачів {$bot->chatId()}");
+       
 });
 

@@ -3,12 +3,13 @@
 return [
     // The Telegram BOT api token
     'token' => env('TELEGRAM_TOKEN'),
+    'crm_chat_id' => env('TELEGRAM_CRM_CHAT_ID'),
 
     // if the webhook mode must validate the incoming IP range is from a telegram server
     'safe_mode' => env('APP_ENV', 'local') === 'production',
 
     // Extra or specific configurations
-    // Настройки самого ядра Nutgram
+    /// Настройки самого ядра Nutgram
     'config' => [
         'enableHttp2' => false,
         'clientOptions' => [
