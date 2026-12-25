@@ -291,7 +291,7 @@ class ClientForm
                             ->label('Ссылка для регистрации в ТГ:')
                             ->default(function ($record, $operation) {
                                 if ($operation == 'edit') {
-                                    return "https://t.me/armatel_erp_test_bot/?start=register={$record->access_token}";
+                                    return "https://t.me/armatel_erp_bot/?start=register={$record->access_token}";
                                 }
                             })
                             ->copyable()
