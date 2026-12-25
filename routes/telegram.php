@@ -20,6 +20,28 @@ $bot->onCommand('start', function (Nutgram $bot) {
     $bot->sendMessage('Вас вітає TelegramBot системи обслуговування клієнтів Armatel GPS');
 })->description('Початкова сторінка');
 
+
+$bot->onCommand('start {param}', function (Nutgram $bot, string $param) {
+    $items = explode('=', $param);
+
+    if ($items[0] === "register") {
+        $client = Client::where('access_token', $items[1])->first();
+
+    if (! $client) {
+        $bot->sendMessage("Користувача з токеном «{$items[1]}» не знайдено.");
+        return;
+    }
+    $client->update([
+        'telegram_chat_id' => $bot->chatId(),
+    ]);
+
+    $bot->sendMessage("✅ Аккаунт {$client->name} успішно привʼязан!");
+
+    }else{
+        $bot->sendMessage("Вы перешли по метке: {$param}");
+    }
+});
+
 $bot->onCommand('balance', function (Nutgram $bot) {
     $client = Client::where('telegram_chat_id', $bot->chatId())->first();
 

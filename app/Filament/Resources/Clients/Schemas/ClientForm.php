@@ -17,6 +17,7 @@ use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Components\Fieldset;
 use Illuminate\Support\Facades\Auth;
 use App\Models\Client;
+use Filament\Infolists\Components\TextEntry;
 use Illuminate\Database\Eloquent\Builder;
 
 class ClientForm
@@ -281,7 +282,21 @@ class ClientForm
                                 ->relationship('exchange', 'name')
                                 ->default(1),
                             TextInput::make('exchange_data')
-                                ->label('Данные для обмена')
+                                ->label('Данные для обмена'),
+
+                            TextInput::make('access_token')
+                            ->label('Токен доступа:'),
+
+                            TextEntry::make('tg_link')
+                            ->label('Ссылка для регистрации в ТГ:')
+                            ->default(function ($record, $operation) {
+                                if ($operation == 'edit') {
+                                    return "https://t.me/armatel_erp_test_bot/?start=register={$record->access_token}";
+                                }
+                            })
+                            ->copyable()
+                            
+                             
                         ]),
                     Tab::make('Система мониторинга')
                     ->columns(2)
@@ -296,9 +311,7 @@ class ClientForm
                             ->default(1)
                             ->required()
                             ->relationship('server', 'name'),
-                        TextInput::make('access_token')
-                            ->columnSpan(2)
-                            ->label('Токен доступа:')
+                        
                     ])
                 ])
 
