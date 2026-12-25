@@ -275,7 +275,7 @@ class ClientForm
 
                         ]),
                     Tab::make('Документооборот')
-                        ->columns(2)
+                        ->columns(3)
                         ->schema([
                             Select::make('exchange_id')
                                 ->label('Тип документооборота')

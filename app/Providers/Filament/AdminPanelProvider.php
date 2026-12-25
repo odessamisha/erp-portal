@@ -79,6 +79,9 @@ class AdminPanelProvider extends PanelProvider
                 ->collapsible(false),
             'Settings' => NavigationGroup::make('Настройки'),
             ])
+
+            ->databaseNotifications() 
+            ->databaseNotificationsPollingInterval('30s')
             
             ->navigationItems([
                 NavigationItem::make('Начисления')

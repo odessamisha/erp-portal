@@ -2,9 +2,12 @@
 
 namespace App\Filament\Resources\Clients\Tables;
 
+use App\Enums\EventType;
 use App\Models\Client;
+use App\Models\User;
 use App\Models\Auto;
 use App\Models\Server;
+use App\Models\ClientEvent;
 use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\CreateAction;
@@ -18,13 +21,15 @@ use Filament\Tables\Columns\ToggleColumn;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Filament\Forms\Components\Select;
-use Illuminate\Foundation\Auth\User;
+//use Illuminate\Foundation\Auth\User;
 use Illuminate\Support\Facades\Auth;
 use Xint0\WialonPhp\Wialon;
 use Xint0\WialonPhp\WialonException;
 use App\Filament\Resources\AutoResource;
+use App\Filament\Resources\Clients\ClientResource;
 use Carbon\Carbon;
 use Filament\Actions\ActionGroup;
+use Filament\Notifications\Notification;
 use Filament\Tables\Enums\RecordActionsPosition;
 use Filament\Tables\Filters\Filter;
 use SergiX44\Nutgram\Nutgram;
@@ -246,6 +251,30 @@ class ClientsTable
                             $client->handleCreditLimit();
                         }
                     }),    
+                Action::make('test')
+                        ->label('Проверить задания')
+                        ->action(function (array $data){
+                           
+                            $curEvent = ClientEvent::whereDate('reminder_date','<=',now())
+                                ->where('status','in_progress')
+                                ->where('event_type', EventType::CALL)
+                                ->get();
+                            foreach( $curEvent as $event ){
+                                Notification::make()
+                                    ->title('Напоминание о звонке')
+                                    ->body("Незавершенное событие для клиента {$event->client->name}.")
+                                    ->warning() // иконка статуса (success, warning, danger, info)
+                                    ->actions([
+                                        Action::make('viewClient')
+                                        ->label('Проверить событие')
+                                        ->button()
+                                        ->url(ClientResource::getUrl('edit',['record' => $event->client_id]))
+                                    ])
+                                    ->sendToDatabase(User::all());
+                                }
+                           // dd($curEvent);
+                            
+                        })
             ]);
     }
 }
