@@ -125,8 +125,12 @@ class ClientForm
                                         ->label('Текущий баланс')
                                         ->default(0)
                                         ->prefix('UAH')
-                                        //->inlineLabel()
-                                        ->disabled(fn (string $operation): bool => $operation === 'edit')
+                                        ->disabled(function(string $operation, $record){
+                                            
+                                            if ($operation === 'edit' and !auth()->user()->can('delete', $record)){
+                                                return true;
+                                            }
+                                        })
                                         ->saved()
                                         ,
                                         
