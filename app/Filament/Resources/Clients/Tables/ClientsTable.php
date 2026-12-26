@@ -251,39 +251,7 @@ class ClientsTable
                             $client->handleCreditLimit();
                         }
                     }),    
-                Action::make('test')
-                        ->label('Проверить задания')
-                        ->action(function (array $data){
-                            // Получаем экземпляр Nutgram
-                            $bot = app(Nutgram::class);
-                            $bot->setRunningMode(Fake::class);
-                            $crm_chat_id = config('nutgram.crm_chat_id');
-                            $bot->sendMessage(
-                                text: "Новое сообщение <b>ффффф</b>",
-                                chat_id: $crm_chat_id,
-                                parse_mode: ParseMode::HTML // или ParseMode::MARKDOWN_LEGACY
-                            );
-     
-                            $curEvent = ClientEvent::whereDate('reminder_date','<=',now())
-                                ->where('status','in_progress')
-                                ->where('event_type', EventType::CALL)
-                                ->get();
-                            foreach( $curEvent as $event ){
-                                Notification::make()
-                                    ->title('Напоминание о звонке')
-                                    ->body("Незавершенное событие для клиента {$event->client->name}.")
-                                    ->warning() // иконка статуса (success, warning, danger, info)
-                                    ->actions([
-                                        Action::make('viewClient')
-                                        ->label('Проверить событие')
-                                        ->button()
-                                        ->url(ClientResource::getUrl('edit',['record' => $event->client_id]))
-                                    ])
-                                    ->sendToDatabase(User::all());
-                                }
-                           // dd($curEvent);
-                            
-                        })
+                
             ]);
     }
 }
