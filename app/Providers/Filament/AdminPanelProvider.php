@@ -34,7 +34,7 @@ class AdminPanelProvider extends PanelProvider
             ->path('admin')
             ->viteTheme('resources/css/filament/admin/theme.css')
             ->login()
-            ->registration()
+            //->registration()
             ->profile()
             ->sidebarCollapsibleOnDesktop()
             ->colors([
@@ -67,7 +67,7 @@ class AdminPanelProvider extends PanelProvider
             ->plugins([
                 FilamentShieldPlugin::make()
                     ->navigationGroup('Settings')
-                    ->navigationSort(4),
+                    ->navigationSort(1),
             ])
             ->authMiddleware([
                 Authenticate::class,

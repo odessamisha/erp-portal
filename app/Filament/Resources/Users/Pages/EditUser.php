@@ -23,6 +23,11 @@ class EditUser extends EditRecord
 
     protected function getNotificationTitle(): ?string
     {
-        return 'Пользователь успешнообновлен';
+        return 'Пользователь успешно обновлен';
+    }
+
+        protected function getRedirectUrl(): string
+    {
+        return $this->getResource()::getUrl('index');
     }
 }

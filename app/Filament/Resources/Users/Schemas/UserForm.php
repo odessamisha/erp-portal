@@ -6,6 +6,7 @@ use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use App\Models\User;
+use Filament\Forms\Components\Select;
 use Illuminate\Support\Facades\Hash;
 
 class UserForm
@@ -15,7 +16,7 @@ class UserForm
         return $schema
             ->components([
                 Section::make('User Information')
-                    ->columns(2)
+                    ->columns(3)
                     ->schema([
                         TextInput::make('name')
                             ->label('Full Name')
@@ -23,10 +24,12 @@ class UserForm
                             ->maxLength(255)
                             ->required(),
 
-                        TextInput::make('role')
-                            ->required()
-                            ->numeric()
-                            ->default(0),
+                        Select::make('roles')
+                            ->label('Roles')
+                            ->relationship('roles','name')
+                            ->multiple()
+                            ->preload()
+                            ->searchable(),
 
                         TextInput::make('email')
                             ->label('Email address')
@@ -42,7 +45,6 @@ class UserForm
                             ->revealable()
                             ->required(fn(string $operation): bool => $operation === 'create')
                             ->minLength(8)
-                            ->dehydrateStateUsing(fn(string $state): string => Hash::make($state))
                             ->dehydrated(fn(?string $state): bool => filled($state))
                             ->helperText(fn(string $operation): string => $operation === 'edit' ? 'Leave empty to keep the current password.' : '')
                             ->columnSpanFull(),

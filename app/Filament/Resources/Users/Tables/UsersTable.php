@@ -22,8 +22,9 @@ class UsersTable
                     ->sortable()
                     ->searchable(),
 
-                TextColumn::make('role')
-                    ->numeric()
+                TextColumn::make('roles.name')
+                    ->label('Roles')
+                    ->badge()
                     ->sortable(),
 
                 TextColumn::make('email')
