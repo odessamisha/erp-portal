@@ -38,7 +38,11 @@ class checkEventReminder extends Command
         foreach( $curEvents as $event ){
             try{
 
-                // 1. Отправляем в колокольчик Filament v5
+                // 1. Находим всех пользователей с нужной ролью (или массивом ролей)
+                // Или для нескольких ролей: User::role(['admin', 'manager'])->get();
+                $recipients = User::role('Buhgalters')->get(); 
+
+                // 2. Отправляем в колокольчик Filament v5
                 Notification::make()
                 ->title('Напоминание о звонке')
                 ->body("Незавершенное событие для клиента {$event->client->name}.")
@@ -49,9 +53,9 @@ class checkEventReminder extends Command
                     ->button()
                     ->url(ClientResource::getUrl('edit',['record' => $event->client_id]))
                 ])
-                ->sendToDatabase(User::all());
+                ->sendToDatabase($recipients);
                 
-                // 2. Фиксируем время отправки
+                // 3. Фиксируем время отправки
                 $event->update([
                     'reminded_at' => now(),
                 ]);
