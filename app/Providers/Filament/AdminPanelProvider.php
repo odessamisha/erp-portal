@@ -35,6 +35,7 @@ class AdminPanelProvider extends PanelProvider
             ->viteTheme('resources/css/filament/admin/theme.css')
             ->login()
             //->registration()
+            ->globalSearch(false) // <--- Полностью убирает строку глобального поиска
             ->profile()
             ->sidebarCollapsibleOnDesktop()
             ->colors([
