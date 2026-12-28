@@ -27,6 +27,7 @@ use Filament\Forms\Components\ToggleButtons;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Str;
 use Carbon\Carbon;
 use Filament\Actions\BulkAction;
 
@@ -99,6 +100,13 @@ class AutosRelationManager extends RelationManager
                       'regex' => 'Серийный номер должен содержать только цифры (мин. - 12 цифр)',
                       'unique' => 'Такой номер уже есть'
                     ])
+                    ->live(onBlur: true)
+                    ->afterStateUpdated(function(?string $state, Set $set ){
+                        if(filled($state)){
+                            $cleaned = Str::remove(' ',$state);
+                            $set('sim_serial_number', $cleaned);
+                        }
+                    })
                     ->required(),    
 
                 
@@ -126,8 +134,15 @@ class AutosRelationManager extends RelationManager
                         ->label('Тип тарифа')
                         ->options(['base' => 'Основной', 'sleep' => 'Для заморозки'])
                         ->required(),
+                        TextInput::make('sku')
+                        ->label('Артикул')
+                        ->required(),
+                        TextInput::make('bas_name')
+                        ->label('Наменклатура для 1С')
+                        ->required(),
                         TextInput::make('price')
                         ->label('Ставка')
+                        ->required(),
                     ])
                     ->required(),
 
