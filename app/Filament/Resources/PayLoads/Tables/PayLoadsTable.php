@@ -22,6 +22,7 @@ class PayLoadsTable
                 
                     TextColumn::make('name')
                     ->label('Дата импорта')
+                    ->sortable()
                     ->searchable(),
 
                 TextColumn::make('qty')
@@ -44,6 +45,7 @@ class PayLoadsTable
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
+            ->defaultSort('name','desc')
             ->filters([
                 //
             ])
