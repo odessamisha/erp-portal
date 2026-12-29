@@ -2,17 +2,20 @@
 
 namespace App\Filament\Resources\Autos\Schemas;
 
-use App\Models\Tarif;
 use Filament\Forms\Components\DatePicker;
-use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Textarea;
-use Filament\Forms\Components\Toggle;
+use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
 use Filament\Schemas\Schema;
 use Filament\Forms\Components\ToggleButtons;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Database\Eloquent\Builder;
+
+use Filament\Actions\Action;
+use Filament\Schemas\Components\Actions;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Storage;
 
 class AutoForm
 {
@@ -164,6 +167,25 @@ class AutoForm
                 Textarea::make('notes')
                     ->label('Комментарии')
                     ->columnSpan(3),    
+
+                FileUpload::make('attachment')
+                    ->label('WialonConfig')
+                    ->disk('local') // Диск из config/filesystems.php
+                    ->directory(fn ($record): string => 'wialon_config/' . $record->imei)
+                    ->preserveFilenames()
+                    ->visibility('private')
+                    ->columnSpanFull(),
+
+                
+                Actions::make([
+                        Action::make('download')
+                            ->label('Скачать файл')
+                            ->icon('heroicon-o-arrow-down-tray')
+                            ->color('success')
+                            // Кнопка появится только если запись уже сохранена в БД и файл есть на диске
+                            ->visible(fn (?Model $record): bool => filled($record?->attachment) && Storage::disk('local')->exists($record->attachment))
+                            ->action(fn (Model $record) => Storage::disk('local')->download($record->attachment)),
+                ])            
 
             ]);
     }

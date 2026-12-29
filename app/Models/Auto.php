@@ -14,7 +14,7 @@ class Auto extends Model
 
     protected $fillable = ['name','imei','wln_id','sim_number','sim_serial_number','tracker_supplier_id','server_id',
             'client_id','installation_date','installer_id','last_position',
-            'last_sync','tarif_id','sleep_tarif_id','user_id','notes','status','delete_date','sleep_date',];
+            'last_sync','tarif_id','sleep_tarif_id','user_id','notes','status','delete_date','sleep_date','attachment'];
     //protected $casts = [''];        
 
 
