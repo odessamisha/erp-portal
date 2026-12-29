@@ -2,7 +2,7 @@
 
 namespace App\Filament\Resources\Clients\RelationManagers;
 
-use App\Models\Auto;
+use App\Models\Client;
 use App\Models\Tarif;
 use Filament\Actions\Action;
 use Filament\Actions\AssociateAction;
@@ -339,6 +339,23 @@ class AutosRelationManager extends RelationManager
 
             ->toolbarActions([
                 BulkActionGroup::make([
+                    BulkAction::make('changeClient')
+                        ->label('Поменять клиента')
+                        ->schema([
+                            Select::make('client_id')
+                                ->label('Выберите клиента')
+                                ->required()
+                                ->options(Client::query()->pluck('name', 'id'))
+                                ->searchable(),
+                        ])
+                        ->action(function ($records, $data){
+                            
+                            foreach($records as $record){    
+                                $record->client_id = $data['client_id'];
+                                $record->save();
+                            }
+                        }),
+
                     BulkAction::make('changeTarif')
                         ->label('Поменять тарифы')
                         ->icon('heroicon-m-arrow-right-end-on-rectangle')
