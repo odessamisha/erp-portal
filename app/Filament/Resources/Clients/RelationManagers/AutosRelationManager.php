@@ -248,6 +248,7 @@ class AutosRelationManager extends RelationManager
 
                 TextColumn::make('tarif.name')
                     ->label('Тариф(рабочий)')
+                    ->sortable()
                     ->toggleable(),        
                 
                 TextColumn::make('status')
