@@ -11,6 +11,6 @@ class Tarif extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['name','price','is_active'];
+    protected $fillable = ['name','price','is_active','bas_name','sku','tarif_type'];
     protected $casts = ['is_active' => 'boolean'];
 }
