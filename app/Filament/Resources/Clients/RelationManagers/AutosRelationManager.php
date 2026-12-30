@@ -31,6 +31,10 @@ use Illuminate\Support\Str;
 use Carbon\Carbon;
 use Filament\Actions\BulkAction;
 
+use Filament\Schemas\Components\Actions;
+use Illuminate\Support\Facades\Storage;
+use Filament\Forms\Components\FileUpload;
+
 class AutosRelationManager extends RelationManager
 {
     protected static string $relationship = 'autos';
@@ -216,7 +220,26 @@ class AutosRelationManager extends RelationManager
                     }),
                 Textarea::make('notes')
                     ->label('Комментарии')
-                    ->columnSpan(3),        
+                    ->columnSpan(3),    
+
+                FileUpload::make('attachment')
+                    ->label('WialonConfig')
+                    ->disk('local') // Диск из config/filesystems.php
+                    ->directory(fn ($record): string => 'wialon_config/' . $record->imei)
+                    ->preserveFilenames()
+                    ->visibility('private')
+                    ->columnSpanFull(),
+
+                
+                Actions::make([
+                        Action::make('download')
+                            ->label('Скачать файл')
+                            ->icon('heroicon-o-arrow-down-tray')
+                            ->color('success')
+                            // Кнопка появится только если запись уже сохранена в БД и файл есть на диске
+                            ->visible(fn (?Model $record): bool => filled($record?->attachment) && Storage::disk('local')->exists($record->attachment))
+                            ->action(fn (Model $record) => Storage::disk('local')->download($record->attachment)),
+                ])        
 
             ]);
     }
